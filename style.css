@@ -1,13 +1,13 @@
 /* Palette from open-design "cosmic"; background technique from open-design "webgl-experience" */
 :root {
-  --bg: #05060d;
+  --bg: #10143a;
   --fg: #f4f6ff;
-  --fg-2: #c9cfe6;
-  --muted: #8e96b8;
-  --meta: #5f6788;
-  --line: rgba(160, 175, 255, 0.14);
-  --line-strong: rgba(160, 175, 255, 0.28);
-  --glass: rgba(14, 16, 34, 0.55);
+  --fg-2: #eef0fb;
+  --muted: #d3d8ee;
+  --meta: #aab2d4;
+  --line: rgba(190, 200, 255, 0.2);
+  --line-strong: rgba(190, 200, 255, 0.36);
+  --glass: rgba(40, 46, 108, 0.38);
   --blue: #3b82f6;
   --violet: #8b5cf6;
   --cyan: #22d3ee;
@@ -39,7 +39,7 @@ body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 40%, rgba(5, 6, 13, 0.7) 100%);
+  background: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 55%, rgba(8, 10, 30, 0.35) 100%);
 }
 /* Fallback when WebGL is unavailable */
 html.nogl body {
@@ -97,8 +97,9 @@ h1 {
   font-weight: 750;
   line-height: 1.02;
   letter-spacing: -0.035em;
-  background: linear-gradient(100deg, #ffffff 0%, #dbe4ff 35%, #b9a6ff 60%, #7fe7ff 85%, #ffffff 100%);
+  background: linear-gradient(100deg, #ffffff 0%, #f1f4ff 35%, #e2d9ff 60%, #b6f4ff 85%, #ffffff 100%);
   background-size: 220% 100%;
+  filter: drop-shadow(0 2px 20px rgba(14, 16, 60, 0.5));
   -webkit-background-clip: text;
           background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -133,7 +134,7 @@ h1 {
 /* AI search demo with rotating gradient edge */
 .demo {
   position: relative;
-  background: rgba(10, 12, 28, 0.72);
+  background: rgba(24, 28, 72, 0.62);
   border-radius: var(--radius);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -238,7 +239,7 @@ h2 { margin: 0 0 12px; color: var(--fg); font-size: clamp(1.8rem, 3.8vw, 3.1rem)
 .tile.full { grid-column: span 6; }
 .tile h3 { margin: 0 0 4px; color: #fff; font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
 .tile .tag { margin: 0 0 16px; color: var(--cyan); font-family: var(--mono); font-size: 13px; }
-.tile p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.tile > p:not(.tag) { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
 .tile ul { margin: 18px 0 0; padding: 18px 0 0; list-style: none; border-top: 1px solid var(--line); color: var(--fg-2); font-size: 14px; font-weight: 500; }
 .tile li { position: relative; padding: 3px 0 3px 20px; }
 .tile li::before { content: ""; position: absolute; left: 0; top: 0.95em; width: 10px; height: 2px; background: linear-gradient(90deg, var(--blue), var(--violet)); border-radius: 2px; }
@@ -304,7 +305,7 @@ h2 { margin: 0 0 12px; color: var(--fg); font-size: clamp(1.8rem, 3.8vw, 3.1rem)
   background:
     radial-gradient(ellipse 70% 120% at 100% 0%, rgba(34, 211, 238, 0.28), transparent 60%),
     radial-gradient(ellipse 80% 120% at 0% 100%, rgba(139, 92, 246, 0.5), transparent 60%),
-    rgba(20, 24, 60, 0.7);
+    rgba(44, 52, 130, 0.55);
   border: 1px solid var(--line-strong);
   border-radius: 24px;
   backdrop-filter: blur(16px);
@@ -327,7 +328,7 @@ h2 { margin: 0 0 12px; color: var(--fg); font-size: clamp(1.8rem, 3.8vw, 3.1rem)
 .band .links a { color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
 .band .links a:hover { border-bottom-color: var(--cyan); }
 
-footer { padding: 24px 0 44px; color: var(--meta); font-size: 13px; }
+footer { padding: 24px 0 44px; color: var(--muted); font-size: 13px; }
 footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 /* Scroll reveal (only when JS is on) */

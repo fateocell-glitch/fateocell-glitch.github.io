@@ -206,7 +206,8 @@
         vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
       }
-      float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.02; a*=0.5; } return v; }
+      const mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+      float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=rot*p*2.02+vec2(3.1,1.7); a*=0.5; } return v; }
       void main(){
         vec2 uv = (gl_FragCoord.xy - 0.5*res) / res.y;
         vec2 m = (mouse - 0.5) * 0.35;
@@ -214,13 +215,14 @@
         vec2 q = vec2(fbm(uv*1.5 + time + m), fbm(uv*1.5 - time + 5.2));
         vec2 r = vec2(fbm(uv*2.2 + q + vec2(1.7,9.2) + 0.15*time), fbm(uv*2.2 + q + vec2(8.3,2.8) - 0.15*time));
         float f = fbm(uv*1.8 + r);
-        vec3 base = mix(vec3(0.015,0.02,0.05), vec3(0.04,0.05,0.14), clamp(f*f*2.2,0.0,1.0));
-        vec3 violet = vec3(0.55, 0.36, 0.97);
-        vec3 cyan = vec3(0.13, 0.83, 0.93);
+        vec3 base = mix(vec3(0.045,0.055,0.17), vec3(0.10,0.12,0.36), clamp(f*f*2.2,0.0,1.0));
+        vec3 violet = vec3(0.58, 0.38, 1.0);
+        vec3 cyan = vec3(0.18, 0.80, 0.94);
         vec3 col = base;
-        col += violet * pow(clamp(length(r)-0.3,0.0,1.0), 2.0) * 0.55;
-        col += cyan * pow(clamp(q.y,0.0,1.0), 3.5) * 0.28;
-        col = pow(col, vec3(0.9));
+        col += violet * pow(clamp(length(r)-0.28,0.0,1.0), 1.9) * 0.62;
+        col += cyan * pow(clamp(q.y,0.0,1.0), 3.2) * 0.38;
+        col = pow(col, vec3(0.85));
+        col = min(col, vec3(0.50, 0.44, 0.74));
         o = vec4(col, 1.0);
       }`;
 
