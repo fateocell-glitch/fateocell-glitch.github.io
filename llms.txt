@@ -1,14 +1,15 @@
-# Jsaon Wu
+# Jason Wu
 
-> 独立开发者，承接网站开发、App 开发，以及 SEO、SEM、GEO（生成式引擎优化）服务。
+> Independent developer offering website development, app development, and SEO, SEM and GEO (generative engine optimization). Serves clients in the United States.
 
-## 服务
+## Services
 
-- 网站开发：企业官网、品牌站、营销落地页、管理后台。
-- App 开发：iOS 与 Android 应用，从原型到应用商店上架。
-- 搜索增长：SEO（自然搜索优化）、SEM（付费投放）、GEO（让 AI 搜索在回答中引用品牌）。
+- Website development: company sites, brand sites, marketing landing pages, small online stores, admin dashboards.
+- App development: iOS and Android apps, from clickable prototype to App Store release.
+- Search growth: SEO (organic search on Google and Bing), SEM (Google Ads), GEO (getting a brand cited in answers from ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews).
 
-## 链接
+## Contact
 
-- [主页](https://fateocell-glitch.github.io/)
+- Email: jasonwu.vc@gmail.com
+- [Home page](https://fateocell-glitch.github.io/)
 - [GitHub](https://github.com/fateocell-glitch)
