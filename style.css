@@ -1,0 +1,74 @@
+:root {
+  --bg: #fafaf7;
+  --fg: #1c1c1a;
+  --muted: #6b6b66;
+  --accent: #2d5be3;
+  --card: #ffffff;
+  --border: #e6e6e0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --fg: #ecece6;
+    --muted: #9a9a92;
+    --accent: #7c9cff;
+    --card: #1d1d1b;
+    --border: #2c2c29;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+.nav .logo { font-weight: 700; color: var(--fg); }
+.nav nav a { margin-left: 20px; color: var(--muted); }
+.nav nav a:hover { color: var(--fg); text-decoration: none; }
+
+main, footer { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+section { padding: 48px 0; border-top: 1px solid var(--border); }
+.hero { border-top: none; padding: 96px 0 72px; }
+.eyebrow { color: var(--muted); margin: 0; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.5rem); line-height: 1.1; margin: 8px 0 16px; }
+h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 560px; }
+.btn {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 22px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+}
+.btn:hover { text-decoration: none; opacity: .9; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.card h3 { margin: 0 0 8px; }
+.card p { margin: 0 0 12px; color: var(--muted); }
+
+footer { padding-top: 32px; padding-bottom: 48px; color: var(--muted); font-size: .9rem; }

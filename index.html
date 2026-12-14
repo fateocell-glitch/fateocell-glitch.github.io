@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jsaon Wu | 个人网站</title>
+  <meta name="description" content="Jsaon Wu 的个人网站">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top">Jsaon Wu</a>
+    <nav>
+      <a href="#about">关于我</a>
+      <a href="#projects">项目</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">你好，我是</p>
+      <h1>Jsaon Wu</h1>
+      <p class="lead">在这里写一句话介绍你自己，例如：开发者 / 设计师 / 创作者。</p>
+      <a class="btn" href="#projects">查看我的项目</a>
+    </section>
+
+    <section id="about">
+      <h2>关于我</h2>
+      <p>在这里写几句自我介绍：你做什么、对什么感兴趣、有哪些经历。</p>
+    </section>
+
+    <section id="projects">
+      <h2>项目</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>项目一</h3>
+          <p>简短描述这个项目做了什么。</p>
+          <a href="#">查看 →</a>
+        </article>
+        <article class="card">
+          <h3>项目二</h3>
+          <p>简短描述这个项目做了什么。</p>
+          <a href="#">查看 →</a>
+        </article>
+        <article class="card">
+          <h3>项目三</h3>
+          <p>简短描述这个项目做了什么。</p>
+          <a href="#">查看 →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>联系</h2>
+      <p>
+        邮箱：<a href="mailto:you@example.com">you@example.com</a><br>
+        GitHub：<a href="https://github.com/你的用户名">github.com/你的用户名</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Jsaon Wu</footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
