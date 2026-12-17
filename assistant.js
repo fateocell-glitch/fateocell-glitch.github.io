@@ -10,6 +10,10 @@
   var inputBox = dlg.querySelector(".as-input");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var EMAIL = "jasonwu.vc@gmail.com";
+  var API = "https://prototype-api.fateocell.workers.dev/";
+  var MAX_AI_CALLS = 8; // per dialog session, to protect the free quota
+  var FIT = "<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}img,svg,table{max-width:100%}</style>";
+  var CSP ='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">';
 
   var TYPES = {
     "Business website": { kind: "web", features: ["Services", "About us", "Gallery", "Pricing", "Testimonials", "Contact form", "Blog"] },
@@ -251,12 +255,44 @@
     return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>" + pageCss(t, bold) + "</style></head><body>" + body + "</body></html>";
   }
 
-  function showPrototype(caption) {
+  function withCsp(html) {
+    var head = CSP + FIT;
+    if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + head; });
+    return "<!doctype html><html><head>" + head + "</head><body>" + html + "</body></html>";
+  }
+
+  async function generateAI(change) {
+    if (S.aiCalls >= MAX_AI_CALLS) throw new Error("limit");
+    S.aiCalls++;
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 60000);
+    try {
+      var body = { type: S.type, name: S.name, audience: S.audience, features: S.features, style: S.style };
+      if (change) {
+        body.change = change;
+        if (S.html && S.html.length <= 24000) body.previous = S.html;
+      }
+      var res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctl.signal
+      });
+      if (!res.ok) throw new Error("http " + res.status);
+      var data = await res.json();
+      if (!data || typeof data.html !== "string" || data.html.length < 200) throw new Error("empty");
+      return data.html;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function showPrototype(caption, html) {
     var m = el("div", "proto");
     var f = document.createElement("iframe");
     f.setAttribute("sandbox", "");
     f.title = "Draft prototype";
-    f.srcdoc = buildPrototype();
+    f.srcdoc = html ? withCsp(html) : buildPrototype();
     m.appendChild(f);
     log.appendChild(m);
     var cap = say(caption, "bot");
@@ -330,7 +366,7 @@
   async function start() {
     var me = ++run;
     var live = function () { return me === run; };
-    S = { type: "", name: "", audience: "", features: [], style: "Clean", bold: false, level: 0 };
+    S = { type: "", name: "", audience: "", features: [], style: "Clean", bold: false, level: 0, ai: false, html: "", aiCalls: 0 };
     log.textContent = "";
     clearInput();
 
@@ -366,18 +402,66 @@
 
     await bot("Here is what I have:");
     showSummary();
-    await bot("Sketching a draft now. Placeholder content only.");
+    await bot("I can draw the draft with AI. That sends the answers above to an AI model (Cloudflare Workers AI) to generate the page. Our server does not save them. Please don't include personal or confidential details. Or I can use a simple offline sketch that sends nothing.");
+    var consent = await askChips(["Yes, draw it with AI", "No, offline sketch"]);
     if (!live()) return;
-    showPrototype("This is a rough draft, not a quote. What would you change?");
+    say(consent, "user");
+    S.ai = consent.indexOf("Yes") === 0;
+
+    var first = false;
+    if (S.ai) {
+      await bot("Drawing your draft. This can take up to a minute.");
+      inputBox.textContent = "";
+      try {
+        S.html = await generateAI("");
+        if (!live()) return;
+        first = true;
+        showPrototype("AI-generated rough draft with placeholder content, not a quote. What would you change?", S.html);
+      } catch (e) {
+        if (!live()) return;
+        S.ai = false;
+        await bot("The AI service is not available right now, so here is the offline sketch instead.");
+      }
+    }
+    if (!first) {
+      await bot("Sketching a draft now. Placeholder content only.");
+      if (!live()) return;
+      showPrototype("This is a rough draft, not a quote. What would you change?");
+    }
 
     while (live()) {
       var ans = await askRevision();
       if (!live()) return;
       say(ans, "user");
+      if (S.ai) {
+        if (/^(looks good|good|great|perfect|done|yes|ok|okay|love it)[.! ]*$/i.test(ans.trim())) break;
+        var change = ans;
+        if (ans === "Simpler") change = "Make it simpler with fewer sections.";
+        else if (ans === "Bolder") change = "Make it bolder: larger headings, stronger contrast.";
+        else if (ans === "More sections") change = "Add two more relevant sections.";
+        else if (ans === "Change style") {
+          S.style = STYLE_ORDER[(STYLE_ORDER.indexOf(S.style) + 1) % STYLE_ORDER.length];
+          change = "Restyle the whole page in the " + S.style + " style.";
+        }
+        await bot("Updating the draft. This can take up to a minute.");
+        inputBox.textContent = "";
+        try {
+          S.html = await generateAI(change);
+          if (!live()) return;
+          showPrototype("Updated draft.", S.html);
+        } catch (e) {
+          if (!live()) return;
+          var limited = e && e.message === "limit";
+          S.ai = false;
+          await bot(limited ? "That is the AI limit for one session. I'll switch to the offline sketch; you can restart for more." : "The AI service did not respond, so I'll switch to the offline sketch.");
+          showPrototype("Offline sketch.");
+        }
+        continue;
+      }
       var r = parseRevision(ans);
       var note;
       if (!r) {
-        await bot("In this demo I understand: simpler, bolder, a different style, more sections, or looks good. A real assistant would handle any request. Try one of those.");
+        await bot("In offline mode I understand: simpler, bolder, a different style, more sections, or looks good. Try one of those.");
         continue;
       }
       if (r.a === "done") break;
