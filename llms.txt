@@ -1,8 +1,8 @@
-# Jason Wu
+# Jason Wu Studio
 
-> Independent web and app developer in Austin, Texas. Builds websites, iOS and Android apps and MVPs for startups and small businesses, and offers SEO, SEM and GEO (generative engine optimization).
+> Web and app development team in Austin, Texas. Builds websites, iOS and Android apps and MVPs for startups and small businesses, and offers SEO, SEM and GEO (generative engine optimization).
 
-## What I do
+## What we do
 
 - Website development: company sites, brand sites, marketing landing pages, small online stores, admin dashboards.
 - App development: iOS and Android apps, from clickable prototype to App Store release.
@@ -10,9 +10,9 @@
 
 ## Selected work
 
-- [AnyMaker](https://ai-link.hesui.tech/): an AI agent and no-code app platform. I handled SEO, SEM (paid search) and social media promotion for the product site.
+- [AnyMaker](https://ai-link.hesui.tech/): an AI agent and no-code app platform. We handled SEO, SEM (paid search) and social media promotion for the product site.
 
-## How to work with me
+## How to work with us
 
 - Location: Austin, TX, USA
 - Pricing: fixed price in writing after a short discussion of goals, features and timeline.
