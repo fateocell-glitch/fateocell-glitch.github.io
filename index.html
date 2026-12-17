@@ -37,7 +37,25 @@
           "addressCountry": "US"
         },
         "founder": { "@type": "Person", "name": "Jason Wu" },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Services",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Website development" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile app development" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SEO, SEM and GEO" } }
+          ]
+        },
+        "subjectOf": { "@id": "https://fateocell-glitch.github.io/#anymaker" },
         "sameAs": ["https://github.com/fateocell-glitch", "https://www.linkedin.com/in/shengfeng-wu-8815943b/"]
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": "https://fateocell-glitch.github.io/#anymaker",
+        "name": "AnyMaker: SEO, SEM and social media promotion",
+        "description": "Search engine optimization, paid search and social media promotion for AnyMaker, an AI agent and no-code app platform.",
+        "url": "https://ai-link.hesui.tech/",
+        "creator": { "@type": "Person", "name": "Jason Wu" }
       },
       {
         "@type": "FAQPage",
@@ -80,6 +98,7 @@
       <a class="logo" href="#top">Jason<i>.</i>Wu</a>
       <nav aria-label="Main">
         <a href="#services">Services</a>
+        <a href="#work">Work</a>
         <a href="#process">Process</a>
         <a href="#stack">Tools</a>
         <a href="#faq">FAQ</a>
@@ -161,6 +180,28 @@
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="block" id="work">
+      <div class="wrap">
+        <h2>Selected work</h2>
+        <p class="sub">A live product I helped grow through search and social.</p>
+        <article class="case tile full">
+          <div class="case-head">
+            <div>
+              <h3>AnyMaker</h3>
+              <p class="tag">AI agent and no-code app platform</p>
+            </div>
+            <a class="visit" href="https://ai-link.hesui.tech/" rel="noopener" target="_blank">Visit site<span aria-hidden="true"> &#8599;</span></a>
+          </div>
+          <p class="case-lead">AnyMaker lets non-technical people describe what they want in plain language and get working AI agents and apps. I worked on how the product site gets found and gets traffic.</p>
+          <ul class="case-work">
+            <li><b>SEO</b><span>Search optimization for the product site.</span></li>
+            <li><b>SEM</b><span>Paid search campaigns driving visitors to the site.</span></li>
+            <li><b>Social media promotion</b><span>Promotion across social channels to reach new users.</span></li>
+          </ul>
+        </article>
       </div>
     </section>
 

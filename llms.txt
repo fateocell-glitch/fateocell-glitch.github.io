@@ -8,6 +8,10 @@
 - App development: iOS and Android apps, from clickable prototype to App Store release.
 - Search growth: SEO (Google and Bing), SEM (Google Ads), GEO (getting a brand cited in answers from ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews).
 
+## Selected work
+
+- [AnyMaker](https://ai-link.hesui.tech/): an AI agent and no-code app platform. I handled SEO, SEM (paid search) and social media promotion for the product site.
+
 ## How to work with me
 
 - Location: Austin, TX, USA
