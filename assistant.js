@@ -1,4 +1,4 @@
-/* Prototype assistant: DEMO. Scripted questions, no AI, nothing leaves the browser. */
+/* Prototype assistant (beta). AI writes the copy, a fixed template renders the page. */
 (function () {
   "use strict";
   var dlg = document.getElementById("assistant");
@@ -12,8 +12,7 @@
   var EMAIL = "jasonwu.vc@gmail.com";
   var API = "https://prototype-api.fateocell.workers.dev/";
   var MAX_AI_CALLS = 8; // per dialog session, to protect the free quota
-  var FIT = "<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}img,svg,table{max-width:100%}</style>";
-  var CSP ='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">';
+  var CSP_TAG = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">';
 
   var TYPES = {
     "Business website": { kind: "web", features: ["Services", "About us", "Gallery", "Pricing", "Testimonials", "Contact form", "Blog"] },
@@ -21,12 +20,6 @@
     "Booking site": { kind: "web", features: ["Online booking", "Staff profiles", "Services", "Payments", "Reminders", "Reviews"] },
     "Web app / SaaS": { kind: "app", features: ["Sign up and login", "Dashboard", "Billing", "Team roles", "Notifications", "Admin panel"] },
     "Mobile app": { kind: "phone", features: ["Sign up and login", "Push notifications", "Payments", "Maps", "Chat", "Profile"] }
-  };
-  var STYLES = {
-    Clean: { bg: "#ffffff", fg: "#111827", soft: "#f3f4f6", bar: "#d1d5db", accent: "#2563eb", on: "#ffffff", font: "system-ui,Segoe UI,Arial,sans-serif", r: "10px" },
-    Bold: { bg: "#111111", fg: "#ffffff", soft: "#1f1f1f", bar: "#444444", accent: "#facc15", on: "#111111", font: "Impact,Haettenschweiler,'Arial Black',sans-serif", r: "2px" },
-    Warm: { bg: "#fbf6ee", fg: "#3b2a1e", soft: "#f1e6d6", bar: "#dac7ad", accent: "#c2613a", on: "#ffffff", font: "Georgia,'Times New Roman',serif", r: "16px" },
-    Dark: { bg: "#0b1220", fg: "#e6edf7", soft: "#142038", bar: "#2a3b5e", accent: "#22d3ee", on: "#06222a", font: "system-ui,Segoe UI,Arial,sans-serif", r: "12px" }
   };
   var STYLE_ORDER = ["Clean", "Bold", "Warm", "Dark"];
 
@@ -155,110 +148,28 @@
     });
   }
 
-  /* ---------- prototype builder (wireframe, placeholder content only) ---------- */
-  function bars(widths) {
-    return widths.map(function (w) { return '<i class="b" style="width:' + w + '%"></i>'; }).join("");
+  /* ---------- prototype: AI writes copy, a fixed template renders it ---------- */
+  function briefOf() {
+    return { type: S.type, name: S.name, audience: S.audience, features: S.features, style: S.style };
   }
-  function kindOf(f) {
-    f = f.toLowerCase();
-    if (/pricing|billing|payments|discount/.test(f)) return "pricing";
-    if (/contact|booking|sign up|reminders/.test(f)) return "form";
-    if (/testimonial|review/.test(f)) return "quotes";
-    if (/gallery|catalog|services|staff|profile/.test(f)) return "cards";
-    return "feature";
-  }
-  function section(f, bold) {
-    var k = kindOf(f), h = "<section><h2>" + esc(f) + "</h2>";
-    if (k === "cards") {
-      h += '<div class="g3">' + [1, 2, 3].map(function () { return '<div class="card"><div class="img"></div>' + bars([70, 45]) + "</div>"; }).join("") + "</div>";
-    } else if (k === "pricing") {
-      h += '<div class="g3">' + ["Basic", "Standard", "Premium"].map(function (n, i) {
-        return '<div class="card' + (i === 1 ? " hi" : "") + '"><strong>' + n + '</strong><span class="price">$ - -</span>' + bars([80, 60, 70]) + '<span class="btn sm">Choose</span></div>';
-      }).join("") + "</div>";
-    } else if (k === "form") {
-      h += '<div class="card form">' + '<div class="field"></div><div class="field"></div>' + (/booking/i.test(f) ? '<div class="field"></div>' : '<div class="field tall"></div>') + '<span class="btn">Submit</span></div>';
-    } else if (k === "quotes") {
-      h += '<div class="g3">' + [1, 2, 3].map(function () { return '<div class="card"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>' + bars([95, 80, 50]) + "</div>"; }).join("") + "</div>";
-    } else {
-      h += '<div class="g3">' + [1, 2, 3].map(function () { return '<div class="card"><div class="dot"></div>' + bars([65, 90, 55]) + "</div>"; }).join("") + "</div>";
-    }
-    return h + "</section>";
-  }
-
-  function pageCss(t, bold) {
-    var hs = bold ? "clamp(34px,7vw,64px)" : "clamp(24px,4.4vw,40px)";
-    var bw = bold ? "3px" : "1px";
-    return "*{box-sizing:border-box}body{margin:0;background:" + t.bg + ";color:" + t.fg + ";font-family:" + t.font + ";font-size:15px}" +
-      "h1,h2{margin:0;font-weight:" + (bold ? 900 : 700) + ";" + (bold ? "text-transform:uppercase;letter-spacing:.01em;" : "") + "}" +
-      "h1{font-size:" + hs + ";line-height:1.05}h2{font-size:" + (bold ? "26px" : "20px") + ";margin-bottom:16px}" +
-      ".b{display:block;height:8px;margin:8px 0;border-radius:4px;background:" + t.bar + "}" +
-      "nav{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:" + bw + " solid " + t.bar + "}" +
-      ".logo{font-weight:800;margin-right:auto}nav .b{width:44px;margin:0}" +
-      ".btn{display:inline-block;padding:10px 20px;border-radius:" + t.r + ";background:" + t.accent + ";color:" + t.on + ";font-weight:700;font-size:14px}" +
-      ".btn.sm{padding:6px 14px;font-size:13px;margin-top:8px}" +
-      ".hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:" + (bold ? "52px" : "36px") + " 24px}" +
-      ".hero p{margin:14px 0 20px;opacity:.75;max-width:30em}" +
-      ".img{height:" + (bold ? "190px" : "150px") + ";border-radius:" + t.r + ";background:linear-gradient(135deg," + t.soft + "," + t.bar + ");border:" + bw + " solid " + t.bar + "}" +
-      ".card .img{height:84px;margin-bottom:10px}" +
-      "section{padding:26px 24px;border-top:" + bw + " solid " + t.bar + "}" +
-      ".g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}" +
-      ".card{padding:14px;border-radius:" + t.r + ";background:" + t.soft + ";border:" + bw + " solid " + t.bar + "}" +
-      ".card.hi{outline:2px solid " + t.accent + "}.price{display:block;font-size:22px;font-weight:800;margin:6px 0;color:" + t.accent + "}" +
-      ".dot{width:30px;height:30px;border-radius:50%;background:" + t.accent + ";margin-bottom:8px}.stars{color:" + t.accent + ";letter-spacing:2px}" +
-      ".form{max-width:420px}.field{height:36px;border-radius:" + t.r + ";background:" + t.bg + ";border:" + bw + " solid " + t.bar + ";margin-bottom:10px}.field.tall{height:70px}" +
-      "footer{padding:22px 24px;border-top:" + bw + " solid " + t.bar + ";display:flex;justify-content:space-between;opacity:.7;font-size:13px}" +
-      ".dash{display:grid;grid-template-columns:170px 1fr;min-height:420px}.side{padding:16px;background:" + t.soft + ";border-right:" + bw + " solid " + t.bar + "}" +
-      ".side .item{padding:8px 10px;border-radius:" + t.r + ";font-size:13px;margin-bottom:4px}.side .item.on{background:" + t.accent + ";color:" + t.on + ";font-weight:700}" +
-      ".main{padding:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.stat strong{font-size:22px}" +
-      ".chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding:12px;border-radius:" + t.r + ";background:" + t.soft + ";border:" + bw + " solid " + t.bar + "}" +
-      ".chart i{flex:1;background:" + t.accent + ";border-radius:3px 3px 0 0}" +
-      ".phones{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:26px 16px}" +
-      ".phone{width:170px;height:330px;border-radius:" + (bold ? "14px" : "26px") + ";border:" + (bold ? "5px" : "3px") + " solid " + t.fg + ";background:" + t.bg + ";padding:12px;overflow:hidden}" +
-      ".phone h3{margin:2px 0 10px;font-size:14px}.phone .img{height:70px;margin-bottom:8px}.phone .card{padding:8px;margin-bottom:8px}" +
-      ".tabs{display:flex;justify-content:space-around;margin-top:10px}.tabs i{width:16px;height:16px;border-radius:50%;background:" + t.bar + "}.tabs i:first-child{background:" + t.accent + "}" +
-      "@media(max-width:560px){.hero,.g3,.dash{grid-template-columns:1fr}.side{display:none}nav .b{display:none}}";
-  }
-
-  function buildPrototype() {
-    var t = STYLES[S.style], ty = TYPES[S.type], bold = S.bold;
-    var feats = S.level < 0 ? S.features.slice(0, 2) : S.features.slice();
-    var name = S.name || "Your brand";
+  function defaultCopy() {
     var aud = S.audience || "your customers";
-    var body = "";
-    if (ty.kind === "web") {
-      body += "<nav><span class='logo'>" + esc(name) + "</span>" + bars([100, 100, 100]).replace(/<i/g, "<i") + "<span class='btn sm' style='margin:0'>" + (S.type === "Booking site" ? "Book now" : S.type === "Online store" ? "Cart (0)" : "Contact") + "</span></nav>";
-      body += "<div class='hero'><div><h1>" + esc(name) + "</h1><p>A short headline about what you offer " + esc(aud) + ". One clear sentence here.</p><span class='btn'>" + (S.type === "Booking site" ? "Book an appointment" : S.type === "Online store" ? "Shop now" : "Get started") + "</span></div><div class='img'></div></div>";
-      feats.forEach(function (f) { body += section(f, bold); });
-      if (S.level > 0) {
-        body += "<section><h2>How it works</h2><div class='g3'>" + [1, 2, 3].map(function (n) { return "<div class='card'><span class='price'>" + n + "</span>" + bars([70, 90]) + "</div>"; }).join("") + "</div></section>";
-        body += "<section><h2>Questions</h2>" + [1, 2, 3].map(function () { return "<div class='card' style='margin-bottom:10px'>" + bars([60]) + "</div>"; }).join("") + "</section>";
-      }
-      body += "<footer><span>" + esc(name) + "</span><span>Contact &middot; Privacy</span></footer>";
-    } else if (ty.kind === "app") {
-      var items = ["Overview"].concat(feats);
-      body += "<div class='dash'><div class='side'><div class='logo' style='margin-bottom:14px'>" + esc(name) + "</div>" +
-        items.map(function (f, i) { return "<div class='item" + (i === 0 ? " on" : "") + "'>" + esc(f) + "</div>"; }).join("") + "</div>" +
-        "<div class='main'><h1>Overview</h1><div class='stats'>" + [1, 2, 3].map(function () { return "<div class='card stat'><strong>- -</strong>" + bars([60]) + "</div>"; }).join("") + "</div>" +
-        "<div class='chart'>" + [40, 65, 50, 80, 60, 95, 75].map(function (h) { return "<i style='height:" + h + "%'></i>"; }).join("") + "</div>" +
-        (S.level >= 0 ? "<div class='card' style='margin-top:12px'>" + bars([90, 80, 85, 70]) + "</div>" : "") +
-        (S.level > 0 ? "<div class='card' style='margin-top:12px'>" + bars([85, 60, 75]) + "</div>" : "") +
-        "</div></div>";
-    } else {
-      var scr = feats.slice(0, S.level < 0 ? 2 : 3);
-      body += "<div style='text-align:center;padding-top:22px'><h1>" + esc(name) + "</h1><p style='opacity:.7;margin:8px 0 0'>App screens for " + esc(aud) + "</p></div><div class='phones'>";
-      body += "<div class='phone'><h3>Home</h3><div class='img'></div><div class='card'>" + bars([80, 55]) + "</div><div class='card'>" + bars([70, 45]) + "</div><div class='tabs'><i></i><i></i><i></i></div></div>";
-      scr.forEach(function (f) {
-        body += "<div class='phone'><h3>" + esc(f) + "</h3><div class='card'>" + bars([85, 60]) + "</div><div class='card'>" + bars([75, 50]) + "</div>" + (S.level > 0 ? "<div class='card'>" + bars([65, 80]) + "</div>" : "") + "<div class='tabs'><i></i><i></i><i></i></div></div>";
-      });
-      body += "</div>";
-    }
-    return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>" + pageCss(t, bold) + "</style></head><body>" + body + "</body></html>";
+    var kind = TYPES[S.type].kind;
+    var cta = S.type === "Booking site" ? "Book now" : S.type === "Online store" ? "Shop now" : kind === "web" ? "Get in touch" : "Get started";
+    return {
+      headline: S.name || "Your brand",
+      subhead: "One clear sentence about what you offer " + aud + ".",
+      cta: cta,
+      nav: ["Home", "About", "Contact"],
+      itemsTitle: kind === "web" ? "What we offer" : "Key features",
+      items: S.features.slice(0, 3).map(function (f) { return { title: f, text: "Short description of this feature goes here." }; }),
+      steps: [{ title: "Tell us", text: "Share what you need." }, { title: "We build", text: "A first version, fast." }, { title: "You launch", text: "Go live and grow." }],
+      faq: [{ q: "How long does it take?", a: "Answer goes here." }, { q: "What does it cost?", a: "Answer goes here." }],
+      closing: "Ready when you are"
+    };
   }
-
-  function withCsp(html) {
-    var head = CSP + FIT;
-    if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + head; });
-    return "<!doctype html><html><head>" + head + "</head><body>" + html + "</body></html>";
+  function renderHtml() {
+    return window.ProtoRender.build(briefOf(), S.copy || defaultCopy(), { style: S.style, bold: S.bold, level: S.level });
   }
 
   async function generateAI(change) {
@@ -267,10 +178,10 @@
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, 60000);
     try {
-      var body = { type: S.type, name: S.name, audience: S.audience, features: S.features, style: S.style };
+      var body = briefOf();
       if (change) {
         body.change = change;
-        if (S.html && S.html.length <= 24000) body.previous = S.html;
+        if (S.copy) body.previous = S.copy;
       }
       var res = await fetch(API, {
         method: "POST",
@@ -280,19 +191,19 @@
       });
       if (!res.ok) throw new Error("http " + res.status);
       var data = await res.json();
-      if (!data || typeof data.html !== "string" || data.html.length < 200) throw new Error("empty");
-      return data.html;
+      if (!data || !data.copy || typeof data.copy.headline !== "string") throw new Error("empty");
+      return data.copy;
     } finally {
       clearTimeout(timer);
     }
   }
 
-  function showPrototype(caption, html) {
+  function showPrototype(caption) {
     var m = el("div", "proto");
     var f = document.createElement("iframe");
     f.setAttribute("sandbox", "");
     f.title = "Draft prototype";
-    f.srcdoc = html ? withCsp(html) : buildPrototype();
+    f.srcdoc = CSP_TAG + renderHtml();
     m.appendChild(f);
     log.appendChild(m);
     var cap = say(caption, "bot");
@@ -349,24 +260,31 @@
   /* ---------- flow ---------- */
   var run = 0; // cancels a stale flow after restart/close
 
+  var CHIP_ACTIONS = { "Simpler": "simpler", "Bolder": "bolder", "Change style": "style", "More sections": "more", "Looks good": "done" };
   function parseRevision(txt) {
-    var s = txt.toLowerCase(), hit = null;
-    if (/looks good|good|great|love|perfect|done|^yes|^ok|satisf/.test(s) && !/not good|bad/.test(s)) return { a: "done" };
+    var t = txt.trim();
+    if (CHIP_ACTIONS[t]) return { a: CHIP_ACTIONS[t] };
+    var s = t.toLowerCase();
+    // Free text. With AI on, only a short "I am happy" phrase is handled here; everything else goes to the AI.
+    if (/^(looks good|good|great|perfect|done|yes|ok|okay|love it|all good|that.?s (good|great|perfect))[.! ]*$/.test(s)) return { a: "done" };
+    if (S.ai) return null;
+    // Offline mode only: simple keyword matching
+    var hit = null;
     STYLE_ORDER.forEach(function (n) { if (s.indexOf(n.toLowerCase()) >= 0) hit = n; });
-    if (/dark|night/.test(s)) hit = "Dark";
-    if (/warm|cozy|friendly/.test(s)) hit = "Warm";
+    if (/\bdark\b|night/.test(s)) hit = "Dark";
+    if (/\bwarm\b|cozy/.test(s)) hit = "Warm";
     if (hit) return { a: "style", v: hit };
-    if (/simpl|less|minimal|fewer|clean up/.test(s)) return { a: "simpler" };
-    if (/bold|big|stronger|louder|punch/.test(s)) return { a: "bolder" };
-    if (/more|add|extra/.test(s)) return { a: "more" };
-    if (/style|color|colour|look|differ/.test(s)) return { a: "style" };
+    if (/simpl|less|minimal|fewer/.test(s)) return { a: "simpler" };
+    if (/bold|bigger|stronger|louder|punch/.test(s)) return { a: "bolder" };
+    if (/\bmore\b|\badd\b|extra/.test(s)) return { a: "more" };
+    if (/style|colou?r|differ/.test(s)) return { a: "style" };
     return null;
   }
 
   async function start() {
     var me = ++run;
     var live = function () { return me === run; };
-    S = { type: "", name: "", audience: "", features: [], style: "Clean", bold: false, level: 0, ai: false, html: "", aiCalls: 0 };
+    S = { type: "", name: "", audience: "", features: [], style: "Clean", bold: false, level: 0, ai: false, copy: null, aiCalls: 0 };
     log.textContent = "";
     clearInput();
 
@@ -410,16 +328,17 @@
 
     var first = false;
     if (S.ai) {
-      await bot("Drawing your draft. This can take up to a minute.");
+      await bot("Writing your draft. This usually takes about 10 seconds.");
       inputBox.textContent = "";
       try {
-        S.html = await generateAI("");
+        S.copy = await generateAI("");
         if (!live()) return;
         first = true;
-        showPrototype("AI-generated rough draft with placeholder content, not a quote. What would you change?", S.html);
+        showPrototype("AI-written rough draft with placeholder visuals, not a quote. What would you change?");
       } catch (e) {
         if (!live()) return;
         S.ai = false;
+        S.copy = null;
         await bot("The AI service is not available right now, so here is the offline sketch instead.");
       }
     }
@@ -433,48 +352,37 @@
       var ans = await askRevision();
       if (!live()) return;
       say(ans, "user");
-      if (S.ai) {
-        if (/^(looks good|good|great|perfect|done|yes|ok|okay|love it)[.! ]*$/i.test(ans.trim())) break;
-        var change = ans;
-        if (ans === "Simpler") change = "Make it simpler with fewer sections.";
-        else if (ans === "Bolder") change = "Make it bolder: larger headings, stronger contrast.";
-        else if (ans === "More sections") change = "Add two more relevant sections.";
-        else if (ans === "Change style") {
-          S.style = STYLE_ORDER[(STYLE_ORDER.indexOf(S.style) + 1) % STYLE_ORDER.length];
-          change = "Restyle the whole page in the " + S.style + " style.";
-        }
-        await bot("Updating the draft. This can take up to a minute.");
+      var r = parseRevision(ans);
+      var note = "";
+      if (r && r.a === "done") break;
+      if (r && r.a === "simpler") { S.level = Math.max(-1, S.level - 1); S.bold = false; note = S.level < 0 ? "Simplified: fewer sections." : "Back to the standard layout."; }
+      else if (r && r.a === "bolder") { S.bold = true; note = "Bigger type and a stronger look."; }
+      else if (r && r.a === "more") { S.level = Math.min(1, S.level + 1); note = S.level > 0 ? "Added more sections." : "Restored all sections."; }
+      else if (r && r.a === "style") {
+        S.style = r.v || STYLE_ORDER[(STYLE_ORDER.indexOf(S.style) + 1) % STYLE_ORDER.length];
+        note = "Switched to the " + S.style + " style.";
+      } else if (S.ai) {
+        // free-text change request: ask the AI to rewrite the copy
+        await bot("Rewriting the copy. This usually takes about 10 seconds.");
         inputBox.textContent = "";
         try {
-          S.html = await generateAI(change);
+          S.copy = await generateAI(ans);
           if (!live()) return;
-          showPrototype("Updated draft.", S.html);
+          showPrototype("Updated draft.");
         } catch (e) {
           if (!live()) return;
           var limited = e && e.message === "limit";
-          S.ai = false;
-          await bot(limited ? "That is the AI limit for one session. I'll switch to the offline sketch; you can restart for more." : "The AI service did not respond, so I'll switch to the offline sketch.");
-          showPrototype("Offline sketch.");
+          await bot(limited ? "That is the AI limit for one session. You can still change the layout and style, or restart for more." : "The AI service did not respond. The draft is unchanged; you can still change the layout and style.");
         }
         continue;
-      }
-      var r = parseRevision(ans);
-      var note;
-      if (!r) {
+      } else {
         await bot("In offline mode I understand: simpler, bolder, a different style, more sections, or looks good. Try one of those.");
         continue;
-      }
-      if (r.a === "done") break;
-      if (r.a === "simpler") { S.level = Math.max(-1, S.level - 1); S.bold = false; note = S.level < 0 ? "Simplified: fewer sections." : "Back to the standard layout."; }
-      if (r.a === "bolder") { S.bold = true; note = "Bigger type and heavier lines."; }
-      if (r.a === "more") { S.level = Math.min(1, S.level + 1); note = S.level > 0 ? "Added more sections." : "Restored all sections."; }
-      if (r.a === "style") {
-        S.style = r.v || STYLE_ORDER[(STYLE_ORDER.indexOf(S.style) + 1) % STYLE_ORDER.length];
-        note = "Switched to the " + S.style + " style.";
       }
       await bot(note);
       showPrototype("Updated draft.");
     }
+
 
     await bot("Great. Here is your brief:");
     showSummary();
