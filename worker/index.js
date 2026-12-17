@@ -53,9 +53,9 @@ CONTENT:
 
 TECHNICAL (strict):
 - ONE complete HTML document with all CSS in a single <style> tag in <head>.
-- No JavaScript, no <script>, no event attributes, no forms or inputs, no iframes, no external URLs or fonts or images. Images only as inline SVG or data: URIs. All links use href="#".
+- No JavaScript, no <script>, no event attributes, no forms or inputs, no iframes, no external URLs or fonts or images. Images only as inline SVG or data: URIs. All links use href="#". Every button and call to action is an <a href="#" class="btn"> element: never use <button>, popover, dialog or any widget except <details>.
 - Responsive: CSS grid/flex, a media query at 720px that stacks columns. No horizontal scroll at 360px width.
-- Keep the whole document under 16000 characters.
+- Keep the whole document under 12000 characters, so write compact CSS and reuse classes.
 
 REVISIONS: if a current page is provided, apply the client's request to it, keep everything else, and return the FULL updated document in the BUILD format. A request like "make it bolder" or "simpler" changes the design within the fixed blue look.
 
@@ -93,7 +93,7 @@ function sanitize(html) {
   // paired tags: drop the element with its content
   h = h.replace(/<(script|iframe|object|applet|frameset|form|noscript|template)\b[\s\S]*?<\/\1\s*>/gi, "");
   // leftover opening/closing tags and void tags: drop the tag only
-  h = h.replace(/<\/?(script|iframe|object|applet|frameset|form|noscript|template|link|meta|base|input|button|embed|frame|select|textarea|audio|video|source|track|canvas)\b[^>]*>/gi, "");
+  h = h.replace(/<\/?(script|iframe|object|applet|frameset|form|noscript|template|link|meta|base|input|embed|frame|select|textarea|audio|video|source|track|canvas)\b[^>]*>/gi, "");
   // event handlers
   h = h.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
   // href / xlink:href: keep only in-page "#..." targets, everything else becomes "#"
@@ -103,6 +103,8 @@ function sanitize(html) {
   });
   // src only for data:image; other network-capable attributes are removed
   h = h.replace(/\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, val) => (/^["']?\s*data:image\//i.test(val) ? m : ""));
+  // buttons are allowed for popover/details style UI, but never as form submitters
+  h = h.replace(/<button\b[^>]*>/gi, (m) => m.replace(/\s(?:type|form|formaction|formmethod|formtarget|formenctype|name|value)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/^<button\b/i, "<button type=\"button\""));
   h = h.replace(/\s(?:srcset|poster|action|formaction|ping|background)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
   h = h.replace(/<img\b(?![^>]*\bsrc\s*=)[^>]*>/gi, "");
   h = h.replace(/javascript:|vbscript:/gi, "");
