@@ -1,16 +1,22 @@
 # Jason Wu
 
-> Independent developer offering website development, app development, and SEO, SEM and GEO (generative engine optimization). Serves clients in the United States.
+> Independent web and app developer in Austin, Texas. Builds websites, iOS and Android apps and MVPs for startups and small businesses, and offers SEO, SEM and GEO (generative engine optimization).
 
-## Services
+## What I do
 
 - Website development: company sites, brand sites, marketing landing pages, small online stores, admin dashboards.
 - App development: iOS and Android apps, from clickable prototype to App Store release.
-- Search growth: SEO (organic search on Google and Bing), SEM (Google Ads), GEO (getting a brand cited in answers from ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews).
+- Search growth: SEO (Google and Bing), SEM (Google Ads), GEO (getting a brand cited in answers from ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews).
 
-## Contact
+## How to work with me
 
+- Location: Austin, TX, USA
+- Pricing: fixed price in writing after a short discussion of goals, features and timeline.
+- Response time: within one business day.
 - Email: jasonwu.vc@gmail.com
+
+## Links
+
 - [Home page](https://fateocell-glitch.github.io/)
 - [LinkedIn](https://www.linkedin.com/in/shengfeng-wu-8815943b/)
 - [GitHub](https://github.com/fateocell-glitch)
