@@ -168,6 +168,20 @@
       closing: "Ready when you are"
     };
   }
+  var rendererPromise = null;
+  function ensureRenderer() {
+    if (window.ProtoRender) return Promise.resolve();
+    if (!rendererPromise) {
+      rendererPromise = new Promise(function (resolve, reject) {
+        var sc = document.createElement("script");
+        sc.src = "prototype.js?v=" + Date.now();
+        sc.onload = function () { window.ProtoRender ? resolve() : reject(new Error("renderer")); };
+        sc.onerror = function () { rendererPromise = null; reject(new Error("renderer")); };
+        document.head.appendChild(sc);
+      });
+    }
+    return rendererPromise;
+  }
   function renderHtml() {
     return window.ProtoRender.build(briefOf(), S.copy || defaultCopy(), { style: S.style, bold: S.bold, level: S.level });
   }
@@ -258,6 +272,22 @@
   }
 
   /* ---------- flow ---------- */
+  function reason(e) {
+    var m = e && e.name === "AbortError" ? "timeout" : (e && e.message) || "unknown";
+    return String(m).slice(0, 40);
+  }
+  function fail() {
+    clearInput();
+    var wrap = el("div", "chips");
+    var a = el("a", "go big", "Email us instead");
+    a.href = "mailto:" + EMAIL;
+    var again = el("button", "chip", "Try again");
+    again.type = "button";
+    again.addEventListener("click", start);
+    wrap.appendChild(again);
+    inputBox.appendChild(a);
+    inputBox.appendChild(wrap);
+  }
   var run = 0; // cancels a stale flow after restart/close
 
   var CHIP_ACTIONS = { "Simpler": "simpler", "Bolder": "bolder", "Change style": "style", "More sections": "more", "Looks good": "done" };
@@ -332,20 +362,37 @@
       inputBox.textContent = "";
       try {
         S.copy = await generateAI("");
-        if (!live()) return;
-        first = true;
-        showPrototype("AI-written rough draft with placeholder visuals, not a quote. What would you change?");
       } catch (e) {
         if (!live()) return;
         S.ai = false;
         S.copy = null;
-        await bot("The AI service is not available right now, so here is the offline sketch instead.");
+        if (window.console) console.warn("prototype assistant: AI request failed", e);
+        await bot("The AI service is not available right now (" + reason(e) + "), so here is the offline sketch instead.");
+      }
+      if (!live()) return;
+      if (S.ai) {
+        try {
+          await ensureRenderer();
+          showPrototype("AI-written rough draft with placeholder visuals, not a quote. What would you change?");
+          first = true;
+        } catch (e) {
+          if (!live()) return;
+          if (window.console) console.warn("prototype assistant: render failed", e);
+          await bot("The AI wrote your copy, but the page preview could not load (" + reason(e) + "). Please reload the page (Ctrl+F5) and try again.");
+          return fail();
+        }
       }
     }
     if (!first) {
       await bot("Sketching a draft now. Placeholder content only.");
       if (!live()) return;
-      showPrototype("This is a rough draft, not a quote. What would you change?");
+      try {
+        await ensureRenderer();
+        showPrototype("This is a rough draft, not a quote. What would you change?");
+      } catch (e) {
+        await bot("The page preview could not load. Please reload the page (Ctrl+F5) and try again.");
+        return fail();
+      }
     }
 
     while (live()) {
@@ -368,6 +415,7 @@
         try {
           S.copy = await generateAI(ans);
           if (!live()) return;
+          await ensureRenderer();
           showPrototype("Updated draft.");
         } catch (e) {
           if (!live()) return;
@@ -380,7 +428,8 @@
         continue;
       }
       await bot(note);
-      showPrototype("Updated draft.");
+      try { await ensureRenderer(); showPrototype("Updated draft."); }
+      catch (e) { await bot("The page preview could not load. Please reload the page (Ctrl+F5)."); return fail(); }
     }
 
 
