@@ -222,7 +222,7 @@
     log.textContent = "";
     clearInput();
 
-    say("Hi! Let's explore your idea together. What kind of website or app would you like to create?", "bot");
+    say("Hi! Let's explore your idea together. I'll ask a few questions, then we can create a first draft. What kind of website or app would you like?", "bot");
     say("To draw it, what you type is sent to an AI service (OpenAI). We do not store it on our side. Please don't include personal or confidential details. This is a rough draft, not a quote.", "bot");
     var ok = await askChips(["OK, let's start", "No thanks, email us instead"]);
     if (!live()) return;
@@ -241,6 +241,14 @@
       say(text, "user");
       if (build) text = "Please create my draft based on the details above.";
       S.msgs.push({ role: "user", content: text });
+
+      // Stop gathering after six visitor answers, without asking another AI question.
+      if (!S.html && !build && S.discussionTurns >= 5) {
+        say("Thank you — I have a good picture of your idea. Let's create a first draft; we can refine it together after you see it.", "bot");
+        next = await askChips(["Create my draft"]);
+        if (!live()) return;
+        continue;
+      }
 
       var res = null;
       try {
@@ -287,11 +295,8 @@
       } else {
         if (S.html) {
           next = await askInput("Tell me what matters most to you", null);
-        } else if (S.discussionTurns >= 8) {
-          say("We have a good starting point. Let's turn your ideas into a first draft; we can refine it together afterwards.", "bot");
-          next = await askChips(["Create my draft"]);
         } else {
-          if (S.discussionTurns >= 6) say("We have enough to try a first draft whenever you're ready, or you can add a little more detail.", "bot");
+          if (S.discussionTurns >= 4) say("We can create your first draft now, or you can share a little more first.", "bot");
           next = await askInput("Share more about your idea", ["Create my draft"]);
         }
       }
