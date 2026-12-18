@@ -38,7 +38,7 @@
   function clearInput() { inputBox.textContent = ""; }
 
   /* ---------- input: optional chips plus a text box ---------- */
-  function askInput(placeholder, chips, maxLen) {
+  function askInput(placeholder, chips, maxLen, initialValue) {
     return new Promise(function (resolve) {
       clearInput();
       if (chips && chips.length) {
@@ -57,6 +57,7 @@
       t.rows = 2;
       t.maxLength = maxLen || 600;
       t.placeholder = placeholder;
+      if (initialValue) t.value = initialValue;
       t.setAttribute("aria-label", placeholder);
       var go = el("button", "go", "Send");
       go.type = "submit";
@@ -260,15 +261,17 @@
         S.errors++;
         if (window.console) console.warn("prototype assistant: AI request failed", e);
         if (e && e.message === "limit") {
+          S.msgs.push({ role: "user", content: text });
           say("That is the AI limit for now. Email us your brief and we will take it from here.", "bot");
-          return S.html ? showHandoff() : emailInstead();
+          return showHandoff();
         }
         if (S.errors >= 3) {
-          say("The AI service is not responding (" + reason(e) + "). Please email us instead.", "bot");
-          return S.html ? showHandoff() : emailInstead();
+          S.msgs.push({ role: "user", content: text });
+          say("We're sorry, we couldn't connect after several attempts. You can email your project brief to us instead.", "bot");
+          return showHandoff();
         }
-        say("That did not work (" + reason(e) + "). Please send it again.", "bot");
-        next = await askInput(S.html ? "Describe a change" : "Tell me more about your project", !S.html && S.msgs.length ? ["Create my draft"] : null);
+        say("Sorry, we couldn't reach the assistant. Your message is still below; please try sending it again. You can also email us if the connection keeps failing.", "bot");
+        next = await askInput(S.html ? "Describe a change" : "Tell me more about your project", !S.html && S.msgs.length ? ["Create my draft"] : null, 600, build ? "" : text);
         continue;
       }
       if (!live()) return;
