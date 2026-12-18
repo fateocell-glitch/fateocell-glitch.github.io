@@ -136,13 +136,13 @@
   }
 
   /* ---------- AI request ---------- */
-  async function callAI(build) {
+  async function callAI(build, phase) {
     if (S.calls >= MAX_AI_CALLS) throw new Error("limit");
     S.calls++;
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, REQUEST_TIMEOUT);
     try {
-      var body = { messages: S.msgs, build: !!build };
+      var body = { messages: S.msgs, build: !!build, phase: phase };
       if (S.html && S.html.length <= 40000) body.html = S.html;
       var res = await fetch(API, {
         method: "POST",
@@ -186,7 +186,7 @@
   }
   function showHandoff() {
     clearInput();
-    var a = el("a", "go big", "Book a call: email this brief");
+    var a = el("a", "go big", "Email your brief and request a call");
     a.href = mailHref();
     var close = el("button", "chip", "Back to the page");
     close.type = "button";
@@ -218,11 +218,11 @@
   async function start() {
     var me = ++run;
     var live = function () { return me === run; };
-    S = { msgs: [], html: "", calls: 0, errors: 0 };
+    S = { msgs: [], html: "", calls: 0, errors: 0, discussionTurns: 0, reviewTurns: 0 };
     log.textContent = "";
     clearInput();
 
-    say("Hi! Tell me about the website or app you want. You can share as much detail as you like before we create a first draft.", "bot");
+    say("Hi! Let's explore your idea together. What kind of website or app would you like to create?", "bot");
     say("To draw it, what you type is sent to an AI service (OpenAI). We do not store it on our side. Please don't include personal or confidential details. This is a rough draft, not a quote.", "bot");
     var ok = await askChips(["OK, let's start", "No thanks, email us instead"]);
     if (!live()) return;
@@ -236,7 +236,7 @@
     while (live()) {
       var text = next;
       var build = !S.html && text === "Create my draft";
-      if (S.html && (text === "Looks good" || HAPPY.test(text.trim()))) break;
+      if (S.html && HAPPY.test(text.trim())) break;
 
       say(text, "user");
       if (build) text = "Please create my draft based on the details above.";
@@ -244,7 +244,8 @@
 
       var res = null;
       try {
-        res = await withProgress(S.html ? "Updating your draft..." : build ? "Creating your draft..." : "Thinking about your idea...", function () { return callAI(build); });
+        var phase = S.html ? (S.reviewTurns === 0 ? "review" : "revise") : "discussion";
+        res = await withProgress(phase === "revise" ? "Updating your draft..." : build ? "Creating your draft..." : "Thinking about your idea...", function () { return callAI(build, phase); });
       } catch (e) {
         if (!live()) return;
         S.msgs.pop(); // so the same message can be sent again
@@ -264,18 +265,35 @@
       }
       if (!live()) return;
       S.errors = 0;
+      if (!S.html && !build) S.discussionTurns++;
+      if (phase === "review") S.reviewTurns++;
       S.msgs.push({ role: "assistant", content: res.reply });
       say(res.reply, "bot");
 
       if (res.type === "build") {
+        var revised = !!S.html;
         S.html = res.html;
         showPrototype(res.html);
-        say("This is a first draft with placeholder content. Tell me what you'd like to change, or say 'looks good' when you're ready to talk.", "bot");
+        if (revised) {
+          say("I've updated your draft. For a deeper conversation about your project, email us your brief and a good time to talk; our team will follow up.", "bot");
+          showHandoff();
+          openPreview(res.html);
+          return;
+        }
+        say("Here's your first draft, with placeholder content. How does it feel? Tell me what you like or what you'd change.", "bot");
         var nextInput = askInput("Describe what you'd like to change", null);
         openPreview(res.html);
         next = await nextInput;
       } else {
-        next = await askInput("Share more about your idea", ["Create my draft"]);
+        if (S.html) {
+          next = await askInput("Tell me what matters most to you", null);
+        } else if (S.discussionTurns >= 8) {
+          say("We have a good starting point. Let's turn your ideas into a first draft; we can refine it together afterwards.", "bot");
+          next = await askChips(["Create my draft"]);
+        } else {
+          if (S.discussionTurns >= 6) say("We have enough to try a first draft whenever you're ready, or you can add a little more detail.", "bot");
+          next = await askInput("Share more about your idea", ["Create my draft"]);
+        }
       }
     }
     if (!live()) return;
