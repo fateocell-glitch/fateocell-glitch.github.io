@@ -16,7 +16,7 @@ const ALLOWED_ORIGINS = [
   "http://localhost:8000", // local preview; remove when you no longer need it
 ];
 const DEFAULT_MODEL = "gpt-6.2-sol";
-const MAX_MESSAGES = 12;
+const MAX_MESSAGES = 40;
 const MAX_USER_CHARS = 800;
 const MAX_HTML_IN = 40000;
 const MAX_OUT_TOKENS = 14000;
@@ -25,13 +25,13 @@ const SYSTEM = `You are the design lead at a web and app studio in Austin, Texas
 
 Reply in exactly one of these two formats and add nothing else:
 
-ASK: <one short question, max 25 words>
+ASK: <a warm, concise response acknowledging the client's specific idea and inviting them to expand on one or two relevant aspects, max 60 words>
 
 BUILD: <one sentence, max 30 words, saying what you made and the key choices>
 <!doctype html>
 ...the complete document...
 
-When to ask: only if you cannot tell what the business does, who it serves, or what visitors should do. One question per turn. If the first message already gives enough to design something good, BUILD right away. Never ask about colors or style, the look is fixed.
+When to ask: ask one useful question at a time when important details are missing. Follow the client's lead and let them explain their goals. Never ask about colors or style, the look is fixed. When explicitly asked to build, use the available details and make reasonable assumptions.
 
 LOOK (fixed, always): a clean modern blue style.
 - Background white (#ffffff) alternating with very light blue-gray (#f4f7fe). Text #0f172a, muted text #526079, lines #e3e8f1.
@@ -163,17 +163,19 @@ export default {
     try { b = await request.json(); } catch { return json({ error: "Bad JSON" }, 400, origin); }
 
     // conversation: only plain user/assistant text, last one must be from the user
-    const raw = Array.isArray(b && b.messages) ? b.messages.slice(-MAX_MESSAGES) : [];
+    const history = Array.isArray(b && b.messages) ? b.messages : [];
+    const raw = history.length > MAX_MESSAGES
+      ? history.slice(0, 10).concat(history.slice(-(MAX_MESSAGES - 10)))
+      : history;
     const msgs = raw
       .map((m) => ({ role: m && m.role === "assistant" ? "assistant" : m && m.role === "user" ? "user" : null, content: str(m && m.content, MAX_USER_CHARS) }))
       .filter((m) => m.role && m.content);
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Bad messages" }, 400, origin);
-    const userCount = msgs.filter((m) => m.role === "user").length;
-
     const prevHtml = typeof (b && b.html) === "string" && b.html.length <= MAX_HTML_IN ? sanitize(b.html) : "";
 
     let system = SYSTEM;
-    if (!prevHtml && userCount >= 3) system += "\n\nYou have asked enough. Do NOT ask anything more: reply with BUILD now, using sensible assumptions.";
+    if (!prevHtml && b.build === true) system += "\n\nThe client is ready for a draft. Reply with BUILD now, using the conversation and sensible assumptions.";
+    if (!prevHtml && b.build !== true) system += "\n\nThe client is still discussing their idea. Reply with ASK only, never BUILD yet. Briefly acknowledge a specific detail they shared, then ask about one or two relevant directions tailored to their project. Be warm, natural, and concise; do not repeat questions already answered. They can choose to create the draft whenever ready.";
 
     const chat = [{ role: "system", content: system }];
     msgs.forEach((m, idx) => {
@@ -189,7 +191,7 @@ export default {
       return json({ error: "Limit check failed" }, 503, origin);
     }
 
-    const payload = { model: env.OPENAI_MODEL || DEFAULT_MODEL, messages: chat, max_completion_tokens: MAX_OUT_TOKENS };
+    const payload = { model: env.OPENAI_MODEL || DEFAULT_MODEL, messages: chat, max_completion_tokens: !prevHtml && b.build !== true ? 1500 : MAX_OUT_TOKENS };
     if (env.OPENAI_REASONING) payload.reasoning_effort = String(env.OPENAI_REASONING);
 
     const ctl = new AbortController();
@@ -222,7 +224,6 @@ export default {
       console.error("unusable output, finish_reason:", choice && choice.finish_reason);
       return json({ error: "No usable output", finish: choice && choice.finish_reason }, 502, origin);
     }
-    if (out.type === "ask" && !prevHtml && userCount >= 3) return json({ error: "No usable output" }, 502, origin);
     return json(out, 200, origin);
   },
 };

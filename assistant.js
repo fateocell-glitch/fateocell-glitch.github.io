@@ -11,19 +11,12 @@
   var inputBox = dlg.querySelector(".as-input");
   var EMAIL = "jasonwu.vc@gmail.com";
   var API = "https://prototype-api.fateocell.workers.dev/";
-  var MAX_AI_CALLS = 10;   // per dialog session
+  var MAX_AI_CALLS = 20;   // per dialog session
   var REQUEST_TIMEOUT = 130000;
   // The preview is isolated: no scripts, no network, only inline styles and data: images.
   var HEAD_ADD = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">' +
-    "<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}img,svg{max-width:100%}</style>";
+    "<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#aab4c8 #f4f7fe}::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:#f4f7fe}::-webkit-scrollbar-thumb{background:#aab4c8;border:2px solid #f4f7fe;border-radius:999px}img,svg{max-width:100%}</style>";
 
-  var EXAMPLES = ["A BBQ restaurant in Austin", "A booking app for a dental clinic", "A dashboard for freelancers"];
-  var REVISIONS = {
-    "Simpler": "Make it simpler: fewer sections and less text.",
-    "Bolder": "Make it bolder: larger headlines, stronger contrast and more striking visuals, same blue style.",
-    "More sections": "Add two more useful sections for this business.",
-    "Different layout": "Try a noticeably different layout and visual concept for the same content, same blue style."
-  };
   var HAPPY = /^(looks good|good|great|perfect|done|yes|ok|okay|love it|all good|that.?s (good|great|perfect))[.! ]*$/i;
 
   var S;       // state
@@ -105,23 +98,51 @@
   }
   function showPrototype(html) {
     var m = el("div", "proto");
+    var bar = el("div", "proto-bar");
+    var label = el("span", "proto-label", "Draft preview");
+    var expand = el("button", "proto-expand", "Open full-size preview");
+    expand.type = "button";
+    expand.addEventListener("click", function () { openPreview(html); });
+    bar.appendChild(label);
+    bar.appendChild(expand);
     var f = document.createElement("iframe");
     f.setAttribute("sandbox", "");
     f.title = "Draft prototype";
     f.srcdoc = withHead(html);
+    m.appendChild(bar);
     m.appendChild(f);
     log.appendChild(m);
     log.scrollTop += m.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
   }
+  function openPreview(html) {
+    var preview = el("dialog", "preview-dialog");
+    preview.setAttribute("aria-label", "Full-size prototype preview");
+    var bar = el("div", "preview-bar");
+    var title = el("span", "preview-title", "Full-size prototype preview");
+    var close = el("button", "preview-close", "← Back to conversation · Request changes");
+    close.type = "button";
+    close.addEventListener("click", function () { preview.close(); });
+    var frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "");
+    frame.title = "Full-size draft prototype";
+    frame.srcdoc = withHead(html);
+    bar.appendChild(title);
+    bar.appendChild(close);
+    preview.appendChild(bar);
+    preview.appendChild(frame);
+    preview.addEventListener("close", function () { preview.remove(); });
+    document.body.appendChild(preview);
+    preview.showModal();
+  }
 
   /* ---------- AI request ---------- */
-  async function callAI() {
+  async function callAI(build) {
     if (S.calls >= MAX_AI_CALLS) throw new Error("limit");
     S.calls++;
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, REQUEST_TIMEOUT);
     try {
-      var body = { messages: S.msgs };
+      var body = { messages: S.msgs, build: !!build };
       if (S.html && S.html.length <= 40000) body.html = S.html;
       var res = await fetch(API, {
         method: "POST",
@@ -201,7 +222,7 @@
     log.textContent = "";
     clearInput();
 
-    say("Hi! Tell me about the website or app you want, in your own words. I will ask a question if I need one, then design a first draft for you.", "bot");
+    say("Hi! Tell me about the website or app you want. You can share as much detail as you like before we create a first draft.", "bot");
     say("To draw it, what you type is sent to an AI service (OpenAI). We do not store it on our side. Please don't include personal or confidential details. This is a rough draft, not a quote.", "bot");
     var ok = await askChips(["OK, let's start", "No thanks, email us instead"]);
     if (!live()) return;
@@ -211,19 +232,19 @@
       return emailInstead();
     }
 
-    var next = await askInput("e.g. A website for my BBQ restaurant in Austin, with a menu and online ordering", EXAMPLES);
+    var next = await askInput("Tell me about your idea", null);
     while (live()) {
       var text = next;
-      var chipLabel = null;
-      if (S.html && REVISIONS[text]) { chipLabel = text; text = REVISIONS[text]; }
+      var build = !S.html && text === "Create my draft";
       if (S.html && (text === "Looks good" || HAPPY.test(text.trim()))) break;
 
-      say(chipLabel || text, "user");
+      say(text, "user");
+      if (build) text = "Please create my draft based on the details above.";
       S.msgs.push({ role: "user", content: text });
 
       var res = null;
       try {
-        res = await withProgress(S.html ? "Updating your draft..." : "Thinking...", callAI);
+        res = await withProgress(S.html ? "Updating your draft..." : build ? "Creating your draft..." : "Thinking about your idea...", function () { return callAI(build); });
       } catch (e) {
         if (!live()) return;
         S.msgs.pop(); // so the same message can be sent again
@@ -238,7 +259,7 @@
           return S.html ? showHandoff() : emailInstead();
         }
         say("That did not work (" + reason(e) + "). Please send it again.", "bot");
-        next = await askInput(S.html ? "Describe a change, e.g. make it feel more premium" : "Describe your project", S.html ? Object.keys(REVISIONS).concat(["Looks good"]) : EXAMPLES);
+        next = await askInput(S.html ? "Describe a change" : "Tell me more about your project", !S.html && S.msgs.length ? ["Create my draft"] : null);
         continue;
       }
       if (!live()) return;
@@ -249,10 +270,12 @@
       if (res.type === "build") {
         S.html = res.html;
         showPrototype(res.html);
-        say("Draft only, with placeholder content. Tell me what to change, or pick one.", "bot");
-        next = await askInput("e.g. make it feel more premium, add a menu section", Object.keys(REVISIONS).concat(["Looks good"]));
+        say("This is a first draft with placeholder content. Tell me what you'd like to change, or say 'looks good' when you're ready to talk.", "bot");
+        var nextInput = askInput("Describe what you'd like to change", null);
+        openPreview(res.html);
+        next = await nextInput;
       } else {
-        next = await askInput("Your answer", null);
+        next = await askInput("Share more about your idea", ["Create my draft"]);
       }
     }
     if (!live()) return;

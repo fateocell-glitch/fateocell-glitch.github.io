@@ -2,8 +2,10 @@
 button.btn { font-family: inherit; cursor: pointer; }
 
 #assistant {
-  width: min(760px, 94vw);
-  max-height: 92vh;
+  width: min(1000px, 94vw);
+  max-width: 94vw;
+  height: min(860px, 92dvh);
+  max-height: 92dvh;
   padding: 0;
   color: var(--fg-2);
   background: rgba(16, 20, 60, 0.94);
@@ -15,7 +17,7 @@ button.btn { font-family: inherit; cursor: pointer; }
 #assistant[open] { display: flex; flex-direction: column; }
 #assistant::backdrop { background: rgba(8, 10, 30, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 
-.as-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.as-head { display: flex; flex: none; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .as-title { color: #fff; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .as-note { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 52em; }
 .as-tools { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -23,7 +25,11 @@ button.btn { font-family: inherit; cursor: pointer; }
 .as-tools button:hover { background: rgba(255, 255, 255, 0.14); }
 .as-tools .as-close { width: 32px; height: 32px; padding: 0; font-size: 1.25rem; line-height: 1; }
 
-.as-log { flex: 1; min-height: 240px; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; overflow-y: auto; scroll-behavior: auto; }
+.as-log { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; overflow-y: auto; scroll-behavior: auto; scrollbar-width: thin; scrollbar-color: rgba(190, 200, 255, .45) transparent; }
+.as-log::-webkit-scrollbar { width: 9px; }
+.as-log::-webkit-scrollbar-track { background: transparent; }
+.as-log::-webkit-scrollbar-thumb { background: rgba(190, 200, 255, .45); border: 2px solid #10143c; border-radius: 999px; }
+.as-log::-webkit-scrollbar-thumb:hover { background: rgba(190, 200, 255, .75); }
 .as-log > * { flex: none; }
 .m { max-width: 86%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
 .m.bot { align-self: flex-start; color: var(--fg-2); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); border-top-left-radius: 4px; }
@@ -33,8 +39,20 @@ button.btn { font-family: inherit; cursor: pointer; }
 
 .proto { align-self: stretch; border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 20px 60px -24px rgba(0, 0, 0, 0.7); }
 .proto iframe { display: block; width: 100%; height: 440px; border: 0; background: #fff; }
+.proto-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; color: #0f172a; background: #f4f7fe; }
+.proto-label { font-size: 13px; font-weight: 600; }
+.proto-expand, .preview-close { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 12px; color: #fff; background: #2563eb; }
+.proto-expand:hover, .preview-close:hover { background: #1d4ed8; }
+.preview-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; overflow: hidden; }
+.preview-dialog[open] { display: flex; flex-direction: column; }
+.preview-dialog::backdrop { background: rgba(8, 10, 30, 0.8); }
+.preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: #10143a; color: #f4f6ff; box-shadow: 0 4px 18px rgba(0,0,0,.22); z-index: 1; }
+.preview-title { font-size: 14px; font-weight: 600; }
+.preview-close { font-size: 15px; padding: 12px 18px; box-shadow: 0 0 0 2px rgba(255,255,255,.3); }
+.preview-close:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.preview-dialog iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
 
-.as-input { padding: 14px 20px 18px; border-top: 1px solid var(--line); min-height: 76px; }
+.as-input { flex: none; padding: 14px 20px 18px; border-top: 1px solid var(--line); min-height: 76px; max-height: 45%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(190, 200, 255, .45) transparent; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font: inherit; cursor: pointer; padding: 8px 16px; color: var(--fg); font-size: 14px; font-weight: 500; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-strong); border-radius: 999px; transition: background 0.15s, border-color 0.15s; }
 .chip:hover { background: rgba(255, 255, 255, 0.14); }
