@@ -12,6 +12,8 @@
 //   KV binding LIMITS            (optional but recommended) enables the daily caps above.
 
 const ALLOWED_ORIGINS = [
+  "https://jasonwu-studio.com",
+  "https://www.jasonwu-studio.com",
   "https://fateocell-glitch.github.io",
   "http://localhost:8000", // local preview; remove when you no longer need it
 ];

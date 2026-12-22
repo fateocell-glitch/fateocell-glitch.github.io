@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fateocell-glitch.github.io/sitemap.xml
+Sitemap: https://jasonwu-studio.com/sitemap.xml

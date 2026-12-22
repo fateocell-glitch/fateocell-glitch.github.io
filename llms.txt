@@ -17,10 +17,10 @@
 - Location: Austin, TX, USA
 - Pricing: fixed price in writing after a short discussion of goals, features and timeline.
 - Response time: within one business day.
-- Email: jasonwu.vc@gmail.com
+- Email: jason@jasonwu-studio.com
 
 ## Links
 
-- [Home page](https://fateocell-glitch.github.io/)
+- [Home page](https://jasonwu-studio.com/)
 - [LinkedIn](https://www.linkedin.com/in/shengfeng-wu-8815943b/)
 - [GitHub](https://github.com/fateocell-glitch)

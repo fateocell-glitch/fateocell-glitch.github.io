@@ -9,7 +9,7 @@
   }
   var log = dlg.querySelector(".as-log");
   var inputBox = dlg.querySelector(".as-input");
-  var EMAIL = "jasonwu.vc@gmail.com";
+  var EMAIL = "jason@jasonwu-studio.com";
   var API = "https://prototype-api.fateocell.workers.dev/";
   var MAX_AI_CALLS = 20;   // per dialog session
   var REQUEST_TIMEOUT = 130000;
