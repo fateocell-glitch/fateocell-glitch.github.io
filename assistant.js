@@ -313,7 +313,11 @@
 
   /* ---------- open / close ---------- */
   function open() {
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "assistant_open" });
+    }
     if (!log.hasChildNodes()) start();
   }
   document.querySelectorAll("[data-open-assistant]").forEach(function (b) {
