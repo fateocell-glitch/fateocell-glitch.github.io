@@ -1069,9 +1069,9 @@
         <p class="subtitle">Designed for Design &amp; Build teams — client intake, 3D version tracking, contracts &amp; change orders, team workload, and offline site sync.</p>
       </div>
       <div class="role-switch" role="tablist" aria-label="Role view switcher">
-        <button class="role-btn active" onclick="setRole('pm')">Founder / PM View</button>
-        <button class="role-btn" onclick="setRole('field')">Field / Site View</button>
-        <button class="role-btn" onclick="setRole('owner')">Owner Portal (Phase 2)</button>
+        <button class="role-btn active" onclick="setRole('pm')">Founder (Admin)</button>
+        <button class="role-btn" onclick="setRole('designer')">Designer / MEP</button>
+        <button class="role-btn" onclick="setRole('field')">Field / Site</button>
       </div>
     </header>
 
@@ -1119,7 +1119,7 @@
             <li><strong>Clients (Intake &amp; Follow-up)</strong>: Search/filter leads, tap <strong>+ New Lead</strong> to add a project (automatically synced into Today &amp; Team).</li>
             <li><strong>Projects (3D Version Control)</strong>: Track Architectural, Structural, MEP &amp; HVAC status. Tap <strong>Log Client Approval (v2.3)</strong> to record sign-off and update progress.</li>
             <li><strong>Billing (Contracts &amp; Change Orders)</strong>: Lightweight master contract summary with signed PDF archive, milestones, and <strong>Record Client Sign-off</strong> linked to total contract value.</li>
-            <li><strong>More Workspace Menu</strong>: Tap <strong>More</strong> in the bottom bar to jump into <strong>Team &amp; Assignments</strong>, open tasks, or preview the optional <strong>Owner Portal (Phase 2)</strong>.</li>
+            <li><strong>More Workspace Menu</strong>: Tap <strong>More</strong> in the bottom bar to jump into <strong>Team &amp; Assignments</strong> or open tasks. Switch top roles to see strict RBAC hiding of budgets, billing &amp; leads.</li>
           </ul>
         </div>
 
@@ -1171,6 +1171,7 @@
       sheet: null, // null | { type: 'newClient' } | { type: 'moreMenu' }
       activeClientId: null,
       clientSubTab: 'brief', // 'brief' | 'budget' | 'team' | 'prep'
+      briefEditMode: false,
       formError: '',
       tasks: [
         { id: 't1', title: 'Review 3D facade v2.3 & trim options', meta: 'Barton Creek • Amina Okafor', due: 'Dec 28 • High', done: false },
@@ -1509,12 +1510,23 @@
 
     function setRole(role) {
       state.role = role;
+      state.briefEditMode = false;
+      state.sheet = null;
       document.querySelectorAll('.role-btn').forEach((b, i) => {
-        b.classList.toggle('active', ['pm', 'field', 'owner'][i] === role);
+        b.classList.toggle('active', ['pm', 'designer', 'field'][i] === role);
       });
-      if (role === 'owner' && (state.tab === 'clients' || state.tab === 'team')) {
-        state.tab = 'projects';
+      if (role === 'designer' && (state.tab === 'invoices' || state.clientSubTab === 'budget')) {
+        state.tab = 'today';
+        state.clientSubTab = 'brief';
       }
+      if (role === 'field' && ['clients', 'clientDetail', 'invoices', 'team'].includes(state.tab)) {
+        state.tab = 'today';
+      }
+      render();
+    }
+
+    function toggleBriefEdit() {
+      state.briefEditMode = !state.briefEditMode;
       render();
     }
 
@@ -1575,14 +1587,14 @@
       const chip = document.getElementById('roleChip');
       const ctx = document.getElementById('topbarContext');
       if (state.role === 'pm') {
-        chip.textContent = 'Founder / PM';
-        ctx.textContent = 'Austin, TX • 6 Active Projects';
-      } else if (state.role === 'owner') {
-        chip.textContent = 'Client Portal';
-        ctx.textContent = 'Barton Creek Modern Villa';
+        chip.textContent = 'Founder (Admin)';
+        ctx.textContent = 'Full Visibility • Austin, TX';
+      } else if (state.role === 'designer') {
+        chip.textContent = 'Designer / MEP';
+        ctx.textContent = 'Amina Okafor • Assigned Projects Only';
       } else {
         chip.textContent = 'Field / Site';
-        ctx.textContent = 'Site Supervisor • Today: ' + state.tasks.filter(t => !t.done).length + ' open tasks';
+        ctx.textContent = 'Samuel Kamara • On-Site Tasks Only';
       }
 
       const body = document.getElementById('screenBody');
@@ -1609,58 +1621,76 @@
       c.budget = total;
       const assigned = c.team || [c.assignedTo];
 
+      const isFounder = state.role === 'pm';
+      if (!isFounder && state.clientSubTab === 'budget') state.clientSubTab = 'brief';
+
       let content = '';
       if (state.clientSubTab === 'brief') {
-        content = `
-          <div class="p-card">
-            <form onsubmit="saveClientBriefForm(event, '${c.id}')">
-              <div class="field">
-                <label>Project Brief (Scope &amp; Goals)</label>
-                <textarea id="cbBrief" style="min-height:74px;">${c.brief || ''}</textarea>
+        if (isFounder && state.briefEditMode) {
+          content = `
+            <div class="p-card">
+              <div class="row" style="margin-bottom:8px;">
+                <div class="card-title">Edit Project Brief &amp; Info</div>
+                <button type="button" class="link-btn" onclick="toggleBriefEdit()">Cancel</button>
               </div>
-              <div class="field">
-                <label>Client / Owner Name</label>
-                <input id="cbName" type="text" value="${c.name}" />
-              </div>
-              <div class="field">
-                <label>Site Address</label>
-                <input id="cbAddress" type="text" value="${c.address || c.location}" />
-              </div>
-              <div class="form-grid">
+              <form onsubmit="state.briefEditMode=false; saveClientBriefForm(event, '${c.id}')">
                 <div class="field">
-                  <label>Phone / WhatsApp</label>
-                  <input id="cbPhone" type="text" value="${c.phone}" />
+                  <label>Project Brief (Scope &amp; Goals)</label>
+                  <textarea id="cbBrief" style="min-height:74px;">${c.brief || ''}</textarea>
                 </div>
                 <div class="field">
-                  <label>Follow-up Date</label>
-                  <input id="cbFollowUp" type="date" value="${c.followUp}" />
+                  <label>Client / Owner Name</label>
+                  <input id="cbName" type="text" value="${c.name}" />
                 </div>
                 <div class="field">
-                  <label>Market</label>
-                  <select id="cbLocation">${locations.map(l => `<option ${c.location === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+                  <label>Site Address</label>
+                  <input id="cbAddress" type="text" value="${c.address || c.location}" />
                 </div>
-                <div class="field">
-                  <label>Project Type</label>
-                  <select id="cbType">${types.map(t => `<option ${c.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Phone / WhatsApp</label>
+                    <input id="cbPhone" type="text" value="${c.phone}" />
+                  </div>
+                  <div class="field">
+                    <label>Follow-up Date</label>
+                    <input id="cbFollowUp" type="date" value="${c.followUp}" />
+                  </div>
+                  <div class="field">
+                    <label>Market</label>
+                    <select id="cbLocation">${locations.map(l => `<option ${c.location === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+                  </div>
+                  <div class="field">
+                    <label>Project Type</label>
+                    <select id="cbType">${types.map(t => `<option ${c.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                  </div>
                 </div>
+                <input id="cbChannel" type="hidden" value="WhatsApp" />
+                <input id="cbNote" type="hidden" value="" />
+                <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+              </form>
+            </div>
+          `;
+        } else {
+          content = `
+            <div class="p-card">
+              <div class="row" style="margin-bottom:6px;">
+                <div class="card-title">Project Brief</div>
+                ${isFounder ? `<button class="link-btn" onclick="toggleBriefEdit()">Edit info</button>` : `<span class="badge b-gray">Read-only</span>`}
               </div>
-              <div class="section-title" style="margin:6px 0 6px;"><span>Log Follow-up Note</span></div>
-              <div class="form-grid">
-                <div class="field full">
-                  <select id="cbChannel" style="margin-bottom:5px;">
-                    <option>WhatsApp</option><option>Phone Call</option><option>Site Visit</option><option>Email</option>
-                  </select>
-                  <textarea id="cbNote" placeholder="Write quick note from call or meeting..."></textarea>
-                </div>
+              <div class="card-sub" style="color:#374151; line-height:1.5; margin-bottom:10px;">${c.brief || '—'}</div>
+              <div class="assign-list" style="margin-top:6px; gap:5px; font-size:11.5px;">
+                <div class="row"><span style="color:#6b7280;">Site Address</span><strong style="text-align:right; color:#111827;">${c.address || c.location}</strong></div>
+                <div class="row"><span style="color:#6b7280;">Phone / WhatsApp</span><strong style="color:#111827;">${c.phone}</strong></div>
+                <div class="row"><span style="color:#6b7280;">Project Type</span><strong style="color:#111827;">${c.projectType}</strong></div>
+                <div class="row"><span style="color:#6b7280;">Next Follow-up</span><strong style="color:#111827;">${c.followUp}</strong></div>
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Save Brief &amp; Client Info</button>
-            </form>
-          </div>
-          <div class="p-card">
-            <div class="section-title" style="margin-top:0;"><span>Activity Log</span><span>${c.notes.length}</span></div>
-            ${c.notes.length ? c.notes.map(n => `<div class="note-log"><span>${n.time}</span>${n.text}</div>`).join('') : `<div class="card-sub">No activity logged yet.</div>`}
-          </div>
-        `;
+            </div>
+            <div class="p-card">
+              <div class="section-title" style="margin-top:0;"><span>Activity Log</span><span>${c.notes.length}</span></div>
+              ${c.notes.length ? c.notes.map(n => `<div class="note-log"><span>${n.time}</span>${n.text}</div>`).join('') : `<div class="card-sub">No activity logged yet.</div>`}
+            </div>
+          `;
+        }
       } else if (state.clientSubTab === 'budget') {
         content = `
           <div class="p-card">
@@ -1754,23 +1784,23 @@
           <button class="back-btn" onclick="setTab('clients')">‹ Clients</button>
           <div style="flex:1; min-width:0;">
             <div class="card-title" style="font-size:15px;">${c.name}</div>
-            <div class="card-sub">${c.location} • <strong id="cdHeaderBudget">${formatK(total)}</strong></div>
+            <div class="card-sub">${c.location}${isFounder ? ` • <strong id="cdHeaderBudget">${formatK(total)}</strong>` : ' • Assigned Project'}</div>
           </div>
           <span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span>
         </div>
 
         <div class="p-card" style="padding:10px 12px;">
-          <div class="card-sub" style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Sales Stage (Tap to update)</div>
+          <div class="card-sub" style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Project Stage ${isFounder ? '(Tap to update)' : '(Read-only)'}</div>
           <div class="stage-pills">
             ${stages.map((s, idx) => `
-              <button class="stage-pill-btn ${idx === activeIdx ? 'active' : (idx < activeIdx ? 'done' : '')}" onclick="setClientStageDirect('${c.id}', '${s}')">${shortLabels[idx]}</button>
+              <button class="stage-pill-btn ${idx === activeIdx ? 'active' : (idx < activeIdx ? 'done' : '')}" onclick="${isFounder ? `setClientStageDirect('${c.id}', '${s}')` : `showToast('Only Founder can change stage')`}">${shortLabels[idx]}</button>
             `).join('')}
           </div>
         </div>
 
-        <div class="cd-subtabs">
+        <div class="cd-subtabs" style="grid-template-columns: repeat(${isFounder ? 4 : 3}, 1fr);">
           <button class="cd-subtab ${state.clientSubTab === 'brief' ? 'active' : ''}" onclick="setClientSubTab('brief')">Brief</button>
-          <button class="cd-subtab ${state.clientSubTab === 'budget' ? 'active' : ''}" onclick="setClientSubTab('budget')">Budget</button>
+          ${isFounder ? `<button class="cd-subtab ${state.clientSubTab === 'budget' ? 'active' : ''}" onclick="setClientSubTab('budget')">Budget</button>` : ''}
           <button class="cd-subtab ${state.clientSubTab === 'team' ? 'active' : ''}" onclick="setClientSubTab('team')">Team (${assigned.length})</button>
           <button class="cd-subtab ${state.clientSubTab === 'prep' ? 'active' : ''}" onclick="setClientSubTab('prep')">Site Prep</button>
         </div>
@@ -1780,6 +1810,85 @@
     }
 
     function renderToday() {
+      if (state.role === 'field') {
+        const siteTasks = state.tasks.filter(t => t.meta.includes('Samuel') || t.meta.includes('Daniel'));
+        const openCount = siteTasks.filter(t => !t.done).length;
+        return `
+          <div class="today-head">
+            <div class="today-eyebrow">Field Workspace</div>
+            <div class="today-title">My Site Tasks</div>
+            <div class="today-sub">Sales pipeline, budgets &amp; billing are hidden for field staff.</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-lbl">Open tasks</div><div class="kpi-val">${openCount}</div><div class="kpi-lbl">Assigned to site</div></div>
+            <div class="kpi"><div class="kpi-lbl">Sync status</div><div class="kpi-val">${state.offline ? 'Offline' : 'Live'}</div><div class="kpi-lbl">Job-site queue</div></div>
+          </div>
+          <div class="p-card">
+            <div class="card-title" style="margin-bottom:4px;">Today's Checklist</div>
+            ${siteTasks.map(t => `
+              <div class="task-row" onclick="toggleTask('${t.id}')">
+                <div class="task-box ${t.done ? 'done' : ''}">${t.done ? '✓' : ''}</div>
+                <div style="flex:1;">
+                  <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
+                  <div class="task-sub">${t.meta}</div>
+                </div>
+                <span class="task-due">${t.due}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-card">
+            <div class="card-title">Quick Field Actions</div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-primary" onclick="setTab('projects')">Upload Site Photo</button>
+              <button class="btn btn-outline" onclick="showToast('Offline checklist saved')">Offline Prep</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.role === 'designer') {
+        const myClients = state.clients.filter(c => (c.team || [c.assignedTo]).includes('Amina Okafor'));
+        const myTasks = state.tasks.filter(t => t.meta.includes('Amina') || t.meta.includes('Daniel'));
+        return `
+          <div class="today-head">
+            <div class="today-eyebrow">Design &amp; MEP Workspace</div>
+            <div class="today-title">My Projects</div>
+            <div class="today-sub">Assigned briefs &amp; 3D tasks only. Budgets &amp; billing are restricted to Founder.</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-lbl">Assigned projects</div><div class="kpi-val">${myClients.length}</div><div class="kpi-lbl">Visible to you</div></div>
+            <div class="kpi"><div class="kpi-lbl">Open tasks</div><div class="kpi-val">${myTasks.filter(t => !t.done).length}</div><div class="kpi-lbl">Design &amp; MEP</div></div>
+          </div>
+          <div class="p-card">
+            <div class="card-title" style="margin-bottom:4px;">Next up</div>
+            ${myTasks.map(t => `
+              <div class="task-row" onclick="toggleTask('${t.id}')">
+                <div class="task-box ${t.done ? 'done' : ''}">${t.done ? '✓' : ''}</div>
+                <div style="flex:1;">
+                  <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
+                  <div class="task-sub">${t.meta}</div>
+                </div>
+                <span class="task-due">${t.due}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-card">
+            <div class="card-title" style="margin-bottom:4px;">Assigned Clients (No Pricing)</div>
+            ${myClients.map(c => `
+              <div class="opp-row" onclick="openClientDetail('${c.id}')">
+                <div class="opp-avatar">${getInitials(c.name)}</div>
+                <div style="flex:1; min-width:0;">
+                  <div class="card-title" style="font-size:12.5px;">${c.name}</div>
+                  <div class="card-sub">${c.projectType} • ${c.location}</div>
+                  <div style="margin-top:3px;"><span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span></div>
+                </div>
+                <div class="card-sub">Brief ›</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
       const totalPipeline = state.clients.reduce((s, c) => s + (c.budget || 0), 0);
       const openTasks = state.tasks.filter(t => !t.done).length;
       const pendingApprovals = (state.v3dApproved ? 0 : 1) + (state.changeOrderSigned ? 0 : 1);
@@ -2084,6 +2193,8 @@
       }
       if (state.sheet.type === 'moreMenu') {
         const openTasks = state.tasks.filter(t => !t.done).length;
+        const isFounder = state.role === 'pm';
+        const isDesigner = state.role === 'designer';
         root.innerHTML = `
           <div class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
             <div class="more-sheet">
@@ -2092,19 +2203,17 @@
                 <div class="more-brand-icon">M</div>
                 <div style="flex:1;">
                   <div style="font-size:14px; font-weight:800; letter-spacing:0.02em;">MODULES <span style="color:var(--accent);">CRM</span></div>
-                  <div style="font-size:10px; color:#9ca3af; letter-spacing:0.06em;">DESIGN &amp; BUILD WORKSPACE</div>
+                  <div style="font-size:10px; color:#9ca3af; letter-spacing:0.06em;">${isFounder ? 'FOUNDER (ADMIN)' : isDesigner ? 'DESIGNER / MEP VIEW' : 'FIELD / SITE VIEW'}</div>
                 </div>
                 <button class="sheet-close" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="closeSheet()">×</button>
               </div>
-              <div style="font-size:10px; color:#6b7280; font-weight:700; letter-spacing:0.06em; padding:0 12px 6px;">WORKSPACE</div>
-              <button class="more-menu-item ${state.tab === 'today' ? 'active' : ''}" onclick="navFromMore('today')"><span>🏠</span><span>Today (Overview)</span></button>
-              <button class="more-menu-item ${state.tab === 'clients' ? 'active' : ''}" onclick="navFromMore('clients')"><span>👥</span><span>Clients &amp; Pipeline</span><span class="more-badge">${state.clients.length}</span></button>
+              <div style="font-size:10px; color:#6b7280; font-weight:700; letter-spacing:0.06em; padding:0 12px 6px;">ALLOWED WORKSPACE</div>
+              <button class="more-menu-item ${state.tab === 'today' ? 'active' : ''}" onclick="navFromMore('today')"><span>🏠</span><span>${state.role === 'field' ? 'My Site Tasks' : 'Today (Overview)'}</span></button>
+              ${(isFounder || isDesigner) ? `<button class="more-menu-item ${state.tab === 'clients' ? 'active' : ''}" onclick="navFromMore('clients')"><span>👥</span><span>${isFounder ? 'Clients &amp; Pipeline' : 'Assigned Clients'}</span><span class="more-badge">${isFounder ? state.clients.length : state.clients.filter(c => (c.team||[]).includes('Amina Okafor')).length}</span></button>` : ''}
               <button class="more-menu-item ${state.tab === 'projects' ? 'active' : ''}" onclick="navFromMore('projects')"><span>📐</span><span>3D Projects &amp; Field</span></button>
-              <button class="more-menu-item ${state.tab === 'invoices' ? 'active' : ''}" onclick="navFromMore('invoices')"><span>📄</span><span>Contracts &amp; Billing</span></button>
-              <button class="more-menu-item ${state.tab === 'team' ? 'active' : ''}" onclick="navFromMore('team')"><span>👷</span><span>Team &amp; Assignments</span><span class="more-badge">4</span></button>
+              ${isFounder ? `<button class="more-menu-item ${state.tab === 'invoices' ? 'active' : ''}" onclick="navFromMore('invoices')"><span>📄</span><span>Contracts &amp; Billing</span></button>` : ''}
+              ${isFounder ? `<button class="more-menu-item ${state.tab === 'team' ? 'active' : ''}" onclick="navFromMore('team')"><span>👷</span><span>Team &amp; Assignments</span><span class="more-badge">4</span></button>` : ''}
               <button class="more-menu-item" onclick="navFromMore('today')"><span>☑️</span><span>Open Tasks</span><span class="more-badge">${openTasks}</span></button>
-              <div style="height:1px; background:rgba(255,255,255,0.08); margin:8px 0;"></div>
-              <button class="more-menu-item" onclick="navFromMore('owner')"><span>🔑</span><span>Owner Portal (Phase 2)</span></button>
             </div>
           </div>
         `;
@@ -2114,10 +2223,18 @@
     function renderNav() {
       const nav = document.getElementById('bottomNav');
       let items = [];
-      if (state.role === 'owner') {
+      if (state.role === 'field') {
         items = [
-          { id: 'projects', icon: '📐', label: 'My Project' },
-          { id: 'invoices', icon: '💳', label: 'Payments' }
+          { id: 'today', icon: '☑️', label: 'My Tasks' },
+          { id: 'projects', icon: '📐', label: 'Site' },
+          { id: 'more', icon: '⋯', label: 'More' }
+        ];
+      } else if (state.role === 'designer') {
+        items = [
+          { id: 'today', icon: '🏠', label: 'Today' },
+          { id: 'clients', icon: '👥', label: 'Assigned' },
+          { id: 'projects', icon: '📐', label: 'Projects' },
+          { id: 'more', icon: '⋯', label: 'More' }
         ];
       } else {
         items = [
@@ -2238,9 +2355,11 @@
     }
 
     function renderClients() {
+      const isFounder = state.role === 'pm';
+      const baseList = isFounder ? state.clients : state.clients.filter(c => (c.team || [c.assignedTo]).includes('Amina Okafor'));
       const stages = ['All', 'New Inquiry', 'Site Visit', '3D Proposal', 'Quote Sent', 'Won / Active'];
       const q = state.clientQuery.trim().toLowerCase();
-      const filtered = state.clients.filter(c => {
+      const filtered = baseList.filter(c => {
         const matchStage = state.clientFilter === 'All' || c.stage === state.clientFilter;
         const matchQuery = !q || c.name.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.projectType.toLowerCase().includes(q);
         return matchStage && matchQuery;
@@ -2248,12 +2367,10 @@
 
       return `
         <div class="today-head">
-          <div class="today-eyebrow">Studio Workspace</div>
-          <div class="today-title">Clients &amp; leads</div>
-          <div class="today-sub">Track inquiries, design needs, contacts and ownership.</div>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn btn-primary" style="flex:0; padding:8px 14px;" onclick="openNewClientSheet()">+ Add lead</button>
-          </div>
+          <div class="today-eyebrow">${isFounder ? 'Studio Workspace' : 'Assigned Only'}</div>
+          <div class="today-title">${isFounder ? 'Clients &amp; leads' : 'My assigned clients'}</div>
+          <div class="today-sub">${isFounder ? 'Track inquiries, design needs, contacts and ownership.' : 'Pricing &amp; contracts hidden for Designer / MEP role.'}</div>
+          ${isFounder ? `<div class="btn-row" style="margin-top:10px;"><button class="btn btn-primary" style="flex:0; padding:8px 14px;" onclick="openNewClientSheet()">+ Add lead</button></div>` : ''}
         </div>
 
         <div class="clients-toolbar">
@@ -2272,16 +2389,16 @@
                 <div class="card-sub">${c.projectType} • ${c.location}</div>
                 <div style="margin-top:4px; display:flex; align-items:center; gap:6px;">
                   <span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span>
-                  <span style="font-size:10px; color:#6b7280;">${c.assignedTo.split(' ')[0]}</span>
+                  <span style="font-size:10px; color:#6b7280;">${(c.team||[c.assignedTo]).length} team</span>
                 </div>
               </div>
               <div style="text-align:right; flex-shrink:0;">
-                <div class="card-title" style="font-size:13px;">${formatK(c.budget)}</div>
+                ${isFounder ? `<div class="card-title" style="font-size:13px;">${formatK(c.budget)}</div>` : `<div class="card-sub" style="font-weight:700;">Brief</div>`}
                 <div class="card-sub">${c.followUp.slice(5)}</div>
                 <div style="font-size:12px; color:#9ca3af; line-height:1;">›</div>
               </div>
             </div>
-          `).join('') : `<div style="padding:14px 2px;" class="card-sub">No matching leads. Tap <strong>+ Add lead</strong> to create one.</div>`}
+          `).join('') : `<div style="padding:14px 2px;" class="card-sub">No matching clients.</div>`}
         </div>
       `;
     }
