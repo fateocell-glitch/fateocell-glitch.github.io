@@ -1255,7 +1255,98 @@
       activeClientId: null,
       clientSubTab: 'brief', // 'brief' | 'budget' | 'team' | 'prep'
       briefEditMode: false,
+      projectFilter: 'All', // 'All' | 'Active' | 'Done'
+      projectYear: 'All', // 'All' | '2026' | '2025'
+      activeProjectId: null,
+      projectSubTab: 'overview', // 'overview' | '3d' | 'photos'
       formError: '',
+      projects: [
+        {
+          id: 'p1',
+          name: 'Barton Creek Modern Villa',
+          client: 'David & Sarah Cole',
+          location: 'Austin, TX',
+          year: '2026',
+          status: 'Active',
+          phase: '3D Review',
+          phaseIdx: 1,
+          pct: 52,
+          lead: 'Amina Okafor',
+          nextStep: 'Client confirms 3D exterior design v2.3',
+          summary: 'New 2-story modern home (3,200 sq ft). Exterior 3D renders and mechanical layout ready for final sign-off before permit filing.',
+          modelVersion: '3D Design v2.3',
+          modelCaption: 'Exterior & Floor Plan — Ready for review',
+          photos: ['Front Elevation', 'Back Patio', 'Site Lot']
+        },
+        {
+          id: 'p2',
+          name: 'Lekki Duplex Remodel',
+          client: 'T. Adeyemi',
+          location: 'Lagos, Nigeria',
+          year: '2026',
+          status: 'Active',
+          phase: 'Construction',
+          phaseIdx: 3,
+          pct: 78,
+          lead: 'Samuel Kamara',
+          nextStep: 'Complete roofing & upload inspection photos',
+          summary: 'Full interior and roof remodel managed remotely. Framing and plumbing complete; roofing scheduled to wrap this week.',
+          modelVersion: '3D Design v1.8',
+          modelCaption: 'Approved Final — Reference for site build',
+          photos: ['Roof Truss', 'Living Room', 'Kitchen Rough']
+        },
+        {
+          id: 'p3',
+          name: 'Oakwood Residence Remodel',
+          client: 'R. Morales',
+          location: 'Austin, TX',
+          year: '2026',
+          status: 'Done',
+          phase: 'Completed',
+          phaseIdx: 4,
+          pct: 100,
+          lead: 'Mohamed Kabia',
+          nextStep: 'Completed Oct 2026 • Handed over to owner',
+          summary: 'Kitchen expansion, primary bath remodel, and covered patio. Passed final city inspection and handed over on schedule.',
+          modelVersion: 'As-Built v3.0',
+          modelCaption: 'Final Handover Package Archived',
+          photos: ['Final Exterior', 'New Kitchen', 'Patio']
+        },
+        {
+          id: 'p4',
+          name: 'Silver Spring Office Suite',
+          client: 'Kolawole Group',
+          location: 'Maryland',
+          year: '2025',
+          status: 'Done',
+          phase: 'Completed',
+          phaseIdx: 4,
+          pct: 100,
+          lead: 'Daniel Torres',
+          nextStep: 'Completed Nov 2025 • Warranty active',
+          summary: 'Commercial office build-out with glass conference rooms, lighting retrofit, and HVAC rebalancing.',
+          modelVersion: 'As-Built v2.1',
+          modelCaption: 'Final Approved & Archived',
+          photos: ['Reception', 'Conference', 'Lighting']
+        },
+        {
+          id: 'p5',
+          name: 'Abuja Townhouse Concept',
+          client: 'B. Ibrahim',
+          location: 'Abuja, Nigeria',
+          year: '2025',
+          status: 'Done',
+          phase: 'Completed',
+          phaseIdx: 4,
+          pct: 100,
+          lead: 'Amina Okafor',
+          nextStep: 'Completed Jul 2025 • 3D & drawings delivered',
+          summary: 'Architectural concept, 3D exterior visualization, and structural/MEP drawing set delivered remotely.',
+          modelVersion: 'Final Set v2.0',
+          modelCaption: 'Delivered to Client',
+          photos: ['3D Front', 'Courtyard', 'Night View']
+        }
+      ],
       tasks: [
         { id: 't1', title: 'Review 3D facade v2.3 & trim options', meta: 'Barton Creek • Amina Okafor', due: 'Dec 28 • High', done: false },
         { id: 't2', title: 'Coordinate plumbing & HVAC overlay', meta: 'Barton Creek • Daniel Torres', due: 'Dec 29 • High', done: false },
@@ -1683,6 +1774,7 @@
       const body = document.getElementById('screenBody');
       if (state.tab === 'today') body.innerHTML = renderToday();
       if (state.tab === 'projects') body.innerHTML = renderProjects();
+      if (state.tab === 'projectDetail') body.innerHTML = renderProjectDetailPage();
       if (state.tab === 'clients') body.innerHTML = renderClients();
       if (state.tab === 'clientDetail') body.innerHTML = renderClientDetailPage();
       if (state.tab === 'invoices') body.innerHTML = renderInvoices();
@@ -1690,6 +1782,36 @@
 
       renderNav();
       renderSheet();
+    }
+
+    function setProjectFilter(f) {
+      state.projectFilter = f;
+      render();
+    }
+
+    function setProjectYear(y) {
+      state.projectYear = y;
+      render();
+    }
+
+    function openProjectDetail(id) {
+      state.activeProjectId = id;
+      state.projectSubTab = 'overview';
+      state.tab = 'projectDetail';
+      render();
+    }
+
+    function setProjectSubTab(sub) {
+      state.projectSubTab = sub;
+      render();
+    }
+
+    function addSitePhoto(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      p.photos.push('Photo ' + (p.photos.length + 1));
+      render();
+      showToast(state.offline ? 'Queued offline — will sync when online' : '✓ Site photo uploaded');
     }
 
     function renderClientDetailPage() {
@@ -2331,7 +2453,7 @@
       nav.innerHTML = items.map(it => {
         const isActive = it.id === 'more'
           ? (state.tab === 'team' || (state.sheet && state.sheet.type === 'moreMenu'))
-          : (it.id === 'clients' && state.tab === 'clientDetail') || state.tab === it.id;
+          : (it.id === 'clients' && state.tab === 'clientDetail') || (it.id === 'projects' && state.tab === 'projectDetail') || state.tab === it.id;
         const clickHandler = it.id === 'more' ? 'openMoreMenu()' : `setTab('${it.id}')`;
         return `
           <button class="nav-item ${isActive ? 'active' : ''}" onclick="${clickHandler}">
@@ -2343,97 +2465,169 @@
     }
 
     function renderProjects() {
-      const approvedBadge = state.v3dApproved
-        ? `<span class="badge b-green">✓ Logged: v2.3 Approved</span>`
-        : `<span class="badge b-orange">Awaiting Approval</span>`;
+      const baseList = state.role === 'field'
+        ? state.projects.filter(p => p.status === 'Active' && (p.lead === 'Samuel Kamara' || p.id === 'p1'))
+        : (state.role === 'designer'
+            ? state.projects.filter(p => p.lead === 'Amina Okafor' || p.id === 'p1')
+            : state.projects);
 
-      const approveBtn = state.v3dApproved
-        ? `<button class="btn btn-approved" disabled>✓ Logged: Client Approved v2.3</button>`
-        : (state.role === 'owner'
-            ? `<button class="btn btn-primary" onclick="approve3D()">Approve 3D v2.3</button>`
-            : `<button class="btn btn-primary" onclick="approve3D()">Log Client Approval (v2.3)</button>`);
-
-      const fieldExtras = state.role !== 'owner' ? `
-        <div class="section-title"><span>Recent Site Photos</span><span>Today</span></div>
-        <div class="p-card">
-          <div class="card-title">MEP &amp; Framing Check</div>
-          <div class="card-sub">Captured on site • Auto-syncs when online</div>
-          <div class="photo-grid">
-            <div class="photo-tile">HVAC Duct</div>
-            <div class="photo-tile">Slab Pour</div>
-            <div class="photo-tile add">+ Photo</div>
-          </div>
-        </div>
-      ` : `
-        <div class="section-title"><span>Latest Site Updates</span><span>Updated 2h ago</span></div>
-        <div class="p-card">
-          <div class="card-title">Foundation &amp; Framing Complete</div>
-          <div class="card-sub">3 new photos shared by your project team</div>
-          <div class="photo-grid">
-            <div class="photo-tile">Front View</div>
-            <div class="photo-tile">Kitchen</div>
-            <div class="photo-tile">HVAC Rough</div>
-          </div>
-        </div>
-      `;
+      const yearFiltered = baseList.filter(p => state.projectYear === 'All' || p.year === state.projectYear);
+      const activeCount = yearFiltered.filter(p => p.status === 'Active').length;
+      const doneCount = yearFiltered.filter(p => p.status === 'Done').length;
+      const filtered = yearFiltered.filter(p => state.projectFilter === 'All' || p.status === state.projectFilter);
 
       return `
-        ${state.role === 'pm' ? `
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-val">6</div><div class="kpi-lbl">Active Projects</div></div>
-            <div class="kpi"><div class="kpi-val">2</div><div class="kpi-lbl">3D Approvals Due</div></div>
-          </div>
-        ` : ''}
-
-        <div class="p-card">
-          <div class="row">
-            <div>
-              <div class="card-title">Barton Creek Modern Villa</div>
-              <div class="card-sub">Austin, TX • Design &amp; Build</div>
-            </div>
-            <span class="badge b-blue">Phase 3: 3D</span>
-          </div>
-          <div class="stepper">
-            <div class="step done"></div>
-            <div class="step done"></div>
-            <div class="step active"></div>
-            <div class="step"></div>
-            <div class="step"></div>
-          </div>
-          <div class="stepper-labels">
-            <span>Lead</span><span>Visit</span><span>3D</span><span>Permit</span><span>Build</span>
-          </div>
-
-          <div class="preview-3d">
-            <span class="preview-3d-badge">3D MODEL • REV v2.3</span>
-            <span class="preview-3d-caption">Exterior Facade + MEP Overlay Ready</span>
-          </div>
-
-          <div class="row" style="margin-top:6px;">
-            <span class="card-sub">Architectural / Structural / HVAC</span>
-            ${approvedBadge}
-          </div>
-
-          <div class="btn-row">
-            ${approveBtn}
-            <button class="btn btn-outline">Comment</button>
-          </div>
+        <div class="today-head">
+          <div class="today-eyebrow">${state.role === 'field' ? 'Active Job Sites' : 'Studio Project Archive'}</div>
+          <div class="today-title">Projects</div>
+          <div class="today-sub">${state.role === 'field' ? 'Assigned active builds, 3D references &amp; site photos.' : 'Track active builds and completed projects across years.'}</div>
         </div>
 
-        ${fieldExtras}
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">Active projects</div><div class="kpi-val">${activeCount}</div><div class="kpi-lbl">In progress</div></div>
+          <div class="kpi"><div class="kpi-lbl">Done / Completed</div><div class="kpi-val">${doneCount}</div><div class="kpi-lbl">${state.projectYear === 'All' ? 'All years' : state.projectYear}</div></div>
+        </div>
 
-        ${state.role === 'pm' ? `
+        <div class="row" style="margin-bottom:12px;">
+          <div style="display:flex; gap:6px;">
+            ${['All', 'Active', 'Done'].map(f => `<button class="filter-chip ${state.projectFilter === f ? 'active' : ''}" onclick="setProjectFilter('${f}')">${f}</button>`).join('')}
+          </div>
+          <select class="stage-select" style="width:116px;" onchange="setProjectYear(this.value)">
+            <option value="All" ${state.projectYear === 'All' ? 'selected' : ''}>All years</option>
+            <option value="2026" ${state.projectYear === '2026' ? 'selected' : ''}>2026</option>
+            <option value="2025" ${state.projectYear === '2025' ? 'selected' : ''}>2025</option>
+          </select>
+        </div>
+
+        ${filtered.length ? filtered.map(p => {
+          const isApprovedV23 = p.id === 'p1' && state.v3dApproved;
+          const pct = isApprovedV23 ? 65 : p.pct;
+          const badgeClass = p.status === 'Done' ? 'b-green' : (p.phase === '3D Review' && !isApprovedV23 ? 'b-orange' : 'b-blue');
+          const badgeText = p.status === 'Done' ? 'Done ✓' : (isApprovedV23 ? '3D Approved' : p.phase);
+          const barColor = p.status === 'Done' || isApprovedV23 ? 'green' : (p.phase === '3D Review' ? '' : 'blue');
+          const nextText = isApprovedV23 ? 'Next: Move to permit drawings' : p.nextStep;
+          return `
+            <div class="p-card" style="cursor:pointer;" onclick="openProjectDetail('${p.id}')">
+              <div class="row">
+                <div style="min-width:0; flex:1;">
+                  <div class="card-title">${p.name}</div>
+                  <div class="card-sub">${p.client} • ${p.location} • ${p.year}</div>
+                </div>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="row" style="margin-top:8px; font-size:12px; color:#4b5563;">
+                <span>Lead: <strong>${p.lead.split(' ')[0]}</strong></span>
+                <strong>${pct}%</strong>
+              </div>
+              <div class="pbar"><div class="pbar-fill ${barColor}" style="width:${pct}%"></div></div>
+              <div class="row" style="margin-top:8px;">
+                <span class="card-sub">${nextText}</span>
+                <span style="color:#9ca3af; font-size:15px;">›</span>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="p-card"><div class="card-sub">No projects match this filter.</div></div>`}
+      `;
+    }
+
+    function renderProjectDetailPage() {
+      const p = state.projects.find(x => x.id === state.activeProjectId);
+      if (!p) { state.tab = 'projects'; return renderProjects(); }
+      const phases = ['Concept', '3D', 'Permit', 'Build', 'Done'];
+      const isApprovedV23 = p.id === 'p1' && state.v3dApproved;
+      const pct = isApprovedV23 ? 65 : p.pct;
+      const badgeClass = p.status === 'Done' ? 'b-green' : (isApprovedV23 ? 'b-green' : (p.phase === '3D Review' ? 'b-orange' : 'b-blue'));
+      const badgeText = p.status === 'Done' ? 'Done ✓' : (isApprovedV23 ? '3D Approved' : p.phase);
+
+      let subContent = '';
+      if (state.projectSubTab === 'overview') {
+        subContent = `
+          <div class="p-card">
+            <div class="card-title">Project Summary</div>
+            <div class="card-sub" style="margin-top:6px; color:#374151; line-height:1.5;">${p.summary}</div>
+            <div class="assign-list" style="margin-top:10px; gap:6px; font-size:13px;">
+              <div class="row"><span style="color:#6b7280;">Client</span><strong>${p.client}</strong></div>
+              <div class="row"><span style="color:#6b7280;">Location</span><strong>${p.location}</strong></div>
+              <div class="row"><span style="color:#6b7280;">Year</span><strong>${p.year}</strong></div>
+              <div class="row"><span style="color:#6b7280;">Project Lead</span><strong>${p.lead}</strong></div>
+              <div class="row"><span style="color:#6b7280;">Status</span><strong>${p.status === 'Done' ? 'Completed &amp; Archived' : 'Active'}</strong></div>
+            </div>
+          </div>
+          <div class="p-card">
+            <div class="card-title">Next Step</div>
+            <div class="card-sub" style="margin-top:5px;">${isApprovedV23 ? '3D v2.3 approved — ready to prepare permit drawings.' : p.nextStep}</div>
+          </div>
+        `;
+      } else if (state.projectSubTab === '3d') {
+        const showApprove = p.id === 'p1' && state.role !== 'field';
+        subContent = `
+          <div class="p-card">
+            <div class="row">
+              <div class="card-title">${p.modelVersion}</div>
+              <span class="badge ${badgeClass}">${p.status === 'Done' ? 'Archived' : (isApprovedV23 ? '✓ Approved' : 'Pending')}</span>
+            </div>
+            <div class="preview-3d">
+              <span class="preview-3d-badge">${p.modelVersion.toUpperCase()}</span>
+              <span class="preview-3d-caption">${p.modelCaption}</span>
+            </div>
+            <div class="card-sub">Single source of truth for design, engineering &amp; site teams so everyone works from the latest version.</div>
+            ${showApprove ? `
+              <div class="btn-row" style="margin-top:10px;">
+                ${state.v3dApproved
+                  ? `<button class="btn btn-approved" disabled>✓ Logged: Client Approved v2.3</button>`
+                  : `<button class="btn btn-primary" onclick="approve3D()">Log Client Approval (v2.3)</button>`}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        subContent = `
           <div class="p-card">
             <div class="row">
               <div>
-                <div class="card-title">Lekki Duplex Remodel</div>
-                <div class="card-sub">Lagos • Remote Sync</div>
+                <div class="card-title">Site Photos</div>
+                <div class="card-sub">${state.offline ? 'Offline mode: new photos queue locally' : 'Synced across team'}</div>
               </div>
-              <span class="badge b-green">On Track</span>
+              <span class="badge b-gray">${p.photos.length} photos</span>
             </div>
-            <div class="card-sub" style="margin-top:6px;">Phase: Construction • Next milestone: Roofing</div>
+            <div class="photo-grid">
+              ${p.photos.map(ph => `<div class="photo-tile">${ph}</div>`).join('')}
+              ${p.status === 'Active' ? `<div class="photo-tile add" style="cursor:pointer;" onclick="addSitePhoto('${p.id}')">+ Upload</div>` : ''}
+            </div>
           </div>
-        ` : ''}
+        `;
+      }
+
+      return `
+        <div class="cd-header">
+          <button class="back-btn" onclick="setTab('projects')">‹ Projects</button>
+          <div style="flex:1; min-width:0;">
+            <div class="card-title">${p.name}</div>
+            <div class="card-sub">${p.client} • ${p.year}</div>
+          </div>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+
+        <div class="p-card">
+          <div class="row" style="margin-bottom:4px;">
+            <span class="card-sub" style="font-weight:700;">Overall Progress</span>
+            <strong>${pct}%</strong>
+          </div>
+          <div class="stepper">
+            ${phases.map((_, i) => `<div class="step ${p.status === 'Done' || i < p.phaseIdx ? 'done' : (i === p.phaseIdx ? 'active' : '')}"></div>`).join('')}
+          </div>
+          <div class="stepper-labels">
+            ${phases.map(ph => `<span>${ph}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="cd-subtabs" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="cd-subtab ${state.projectSubTab === 'overview' ? 'active' : ''}" onclick="setProjectSubTab('overview')">Overview</button>
+          <button class="cd-subtab ${state.projectSubTab === '3d' ? 'active' : ''}" onclick="setProjectSubTab('3d')">3D &amp; Files</button>
+          <button class="cd-subtab ${state.projectSubTab === 'photos' ? 'active' : ''}" onclick="setProjectSubTab('photos')">Site Photos</button>
+        </div>
+
+        ${subContent}
       `;
     }
 
