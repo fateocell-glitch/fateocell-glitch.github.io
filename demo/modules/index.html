@@ -708,6 +708,209 @@
     }
     .toast.show { opacity: 1; bottom: 78px; }
 
+    /* Today Dashboard (inspired by modern studio workspace) */
+    .today-head {
+      margin-bottom: 12px;
+    }
+    .today-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--phone-muted);
+    }
+    .today-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .today-sub {
+      font-size: 11.5px;
+      color: var(--phone-muted);
+      margin-top: 2px;
+    }
+    .funnel-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      gap: 2px;
+      margin: 10px 0 10px;
+      background: #e5e7eb;
+    }
+    .funnel-seg {
+      height: 100%;
+      border-radius: 99px;
+      min-width: 10px;
+    }
+    .funnel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      padding: 5px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .funnel-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .funnel-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #1f2937;
+      font-weight: 600;
+    }
+    .funnel-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .funnel-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+    }
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+    }
+    .task-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .task-box {
+      width: 17px; height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid #9ca3af;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .task-box.done {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    .task-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .task-title.done {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .task-sub {
+      font-size: 10.5px;
+      color: var(--phone-muted);
+      margin-top: 1px;
+    }
+    .task-due {
+      font-size: 10px;
+      font-weight: 700;
+      color: #b45309;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+    .opp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+    }
+    .opp-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .opp-avatar {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: #eef2f6;
+      color: #1f2937;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* Dark More Workspace Drawer */
+    .more-sheet {
+      width: 100%;
+      background: #111820;
+      color: #f3f4f6;
+      border-radius: 24px 24px 0 0;
+      padding: 12px 16px 24px;
+      box-shadow: 0 -14px 36px rgba(0,0,0,0.45);
+    }
+    .more-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 2px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 10px;
+    }
+    .more-brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .more-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .more-menu-item:hover,
+    .more-menu-item.active {
+      background: rgba(224, 122, 47, 0.18);
+      color: #fff;
+    }
+    .more-menu-item.active {
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .more-badge {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.12);
+      color: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .phone-frame { width: 100%; max-width: 460px; }
@@ -767,13 +970,13 @@
       <div class="notes-panel">
         <div class="note-card">
           <h2>Interactive Preview Guide <span>Try It Live</span></h2>
-          <p>Explore the 4 core modules inside the phone and switch between role views at the top:</p>
+          <p>Explore the workspace inside the phone and switch between role views at the top:</p>
           <ul>
-            <li><strong>Clients (Intake &amp; Follow-up)</strong>: Search/filter leads, tap <strong>+ New Lead</strong> to add a project (automatically assigned inside Team), or tap <strong>Edit / Log Note</strong> to update stage &amp; call logs.</li>
-            <li><strong>Projects (3D Version Control)</strong>: Track Architectural, Structural, MEP &amp; HVAC status. Tap <strong>Log Client Approval (v2.3)</strong> to record sign-off and sync team progress.</li>
-            <li><strong>Billing (Contracts &amp; Change Orders)</strong>: Lightweight master contract summary with signed PDF archive, milestone tracking, and <strong>Record Client Sign-off</strong> linked directly to total contract value.</li>
-            <li><strong>Team (Assignments &amp; Progress)</strong>: See every member's assigned clients, current phase, and live completion bars.</li>
-            <li><strong>Offline Site Sync</strong>: Tap <strong>Synced</strong> in the top-right corner of the phone to simulate weak job-site connectivity.</li>
+            <li><strong>Today (Executive Dashboard)</strong>: Live pipeline KPIs, color-coded sales funnel, checkable team priorities, and client opportunities — tap any opportunity to edit or log a note.</li>
+            <li><strong>Clients (Intake &amp; Follow-up)</strong>: Search/filter leads, tap <strong>+ New Lead</strong> to add a project (automatically synced into Today &amp; Team).</li>
+            <li><strong>Projects (3D Version Control)</strong>: Track Architectural, Structural, MEP &amp; HVAC status. Tap <strong>Log Client Approval (v2.3)</strong> to record sign-off and update progress.</li>
+            <li><strong>Billing (Contracts &amp; Change Orders)</strong>: Lightweight master contract summary with signed PDF archive, milestones, and <strong>Record Client Sign-off</strong> linked to total contract value.</li>
+            <li><strong>More Workspace Menu</strong>: Tap <strong>More</strong> in the bottom bar to jump into <strong>Team &amp; Assignments</strong>, open tasks, or preview the optional <strong>Owner Portal (Phase 2)</strong>.</li>
           </ul>
         </div>
 
@@ -816,14 +1019,21 @@
   <script>
     let state = {
       role: 'pm', // 'pm' | 'owner' | 'field'
-      tab: 'clients', // start on clients so the new form is immediately visible
+      tab: 'today', // 'today' | 'clients' | 'projects' | 'invoices' | 'team'
       offline: false,
       v3dApproved: false,
       changeOrderSigned: false,
       clientFilter: 'All',
       clientQuery: '',
-      sheet: null, // null | { type: 'newClient' } | { type: 'clientDetail', id }
+      sheet: null, // null | { type: 'newClient' } | { type: 'clientDetail', id } | { type: 'moreMenu' }
       formError: '',
+      tasks: [
+        { id: 't1', title: 'Review 3D facade v2.3 & trim options', meta: 'Barton Creek • Amina Okafor', due: 'Dec 28 • High', done: false },
+        { id: 't2', title: 'Coordinate plumbing & HVAC overlay', meta: 'Barton Creek • Daniel Torres', due: 'Dec 29 • High', done: false },
+        { id: 't3', title: 'Confirm site visit & measurements', meta: 'Kolawole Properties • Daniel Torres', due: 'Dec 30', done: false },
+        { id: 't4', title: 'Send Freetown Arch + MEP proposal', meta: 'Freetown Mixed-Use • Mohamed Kabia', due: 'Jan 2', done: false },
+        { id: 't5', title: 'Upload Lekki roofing progress photos', meta: 'Lekki Duplex • Samuel Kamara', due: 'Jan 3', done: false }
+      ],
       clients: [
         {
           id: 'c1',
@@ -1023,6 +1233,36 @@
       render();
     }
 
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      render();
+    }
+
+    function openMoreMenu() {
+      state.sheet = { type: 'moreMenu' };
+      renderSheet();
+    }
+
+    function navFromMore(tab) {
+      state.sheet = null;
+      if (tab === 'owner') {
+        setRole('owner');
+        return;
+      }
+      if (state.role === 'owner') {
+        state.role = 'pm';
+        document.querySelectorAll('.role-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      }
+      state.tab = tab;
+      render();
+    }
+
+    function getInitials(name) {
+      return name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+    }
+
     function render() {
       const chip = document.getElementById('roleChip');
       const ctx = document.getElementById('topbarContext');
@@ -1034,10 +1274,11 @@
         ctx.textContent = 'Barton Creek Modern Villa';
       } else {
         chip.textContent = 'Field / Site';
-        ctx.textContent = 'Site Supervisor • Today: 3 tasks';
+        ctx.textContent = 'Site Supervisor • Today: ' + state.tasks.filter(t => !t.done).length + ' open tasks';
       }
 
       const body = document.getElementById('screenBody');
+      if (state.tab === 'today') body.innerHTML = renderToday();
       if (state.tab === 'projects') body.innerHTML = renderProjects();
       if (state.tab === 'clients') body.innerHTML = renderClients();
       if (state.tab === 'invoices') body.innerHTML = renderInvoices();
@@ -1045,6 +1286,126 @@
 
       renderNav();
       renderSheet();
+    }
+
+    function renderToday() {
+      const totalPipeline = state.clients.reduce((s, c) => s + (c.budget || 0), 0);
+      const openTasks = state.tasks.filter(t => !t.done).length;
+      const pendingApprovals = (state.v3dApproved ? 0 : 1) + (state.changeOrderSigned ? 0 : 1);
+
+      const funnelDefs = [
+        { stage: 'New Inquiry', color: '#5c8aa8' },
+        { stage: 'Site Visit', color: '#d4a656' },
+        { stage: '3D Proposal', color: '#8f7ec2' },
+        { stage: 'Quote Sent', color: '#d98a5f' },
+        { stage: 'Won / Active', color: '#2ea06f' }
+      ];
+      const funnelData = funnelDefs.map(d => {
+        const matches = state.clients.filter(c => c.stage === d.stage);
+        const sum = matches.reduce((a, b) => a + (b.budget || 0), 0);
+        return { ...d, count: matches.length, sum };
+      });
+      const totalCount = Math.max(1, state.clients.length);
+
+      return `
+        <div class="today-head">
+          <div class="today-eyebrow">Studio Workspace</div>
+          <div class="today-title">Today</div>
+          <div class="today-sub">A single view of Design &amp; Build leads, 3D decisions &amp; delivery.</div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-primary" style="flex:0; padding:7px 12px;" onclick="openNewClientSheet()">+ New Lead</button>
+            <button class="btn btn-outline" style="flex:0; padding:7px 12px;" onclick="setTab('clients')">View pipeline</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-lbl">Open pipeline</div>
+            <div class="kpi-val">${formatK(totalPipeline)}</div>
+            <div class="kpi-lbl">Est. client budgets</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Active opportunities</div>
+            <div class="kpi-val">${state.clients.length}</div>
+            <div class="kpi-lbl">Pre-contract stages</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Pending approvals</div>
+            <div class="kpi-val">${pendingApprovals}</div>
+            <div class="kpi-lbl">3D &amp; change orders</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Open tasks</div>
+            <div class="kpi-val">${openTasks}</div>
+            <div class="kpi-lbl">Team priorities</div>
+          </div>
+        </div>
+
+        <div class="p-card">
+          <div class="row">
+            <div>
+              <div class="card-title">Sales funnel</div>
+              <div class="card-sub">Opportunities by current stage</div>
+            </div>
+            <button class="link-btn" onclick="setTab('clients')">Manage pipeline</button>
+          </div>
+          <div class="funnel-bar">
+            ${funnelData.filter(f => f.count > 0).map(f => `
+              <div class="funnel-seg" style="width:${(f.count / totalCount) * 100}%; background:${f.color};"></div>
+            `).join('')}
+          </div>
+          ${funnelData.map(f => `
+            <div class="funnel-row">
+              <span class="funnel-label"><span class="funnel-dot" style="background:${f.color};"></span>${f.stage}</span>
+              <span class="funnel-meta"><span>${f.count}</span><strong>${formatK(f.sum)}</strong></span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-card">
+          <div class="row" style="margin-bottom:4px;">
+            <div>
+              <div class="card-title">Next up</div>
+              <div class="card-sub">Team priorities</div>
+            </div>
+            <button class="link-btn" onclick="setTab('team')">Team view</button>
+          </div>
+          ${state.tasks.map(t => `
+            <div class="task-row" onclick="toggleTask('${t.id}')">
+              <div class="task-box ${t.done ? 'done' : ''}">${t.done ? '✓' : ''}</div>
+              <div style="flex:1;">
+                <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
+                <div class="task-sub">${t.meta}</div>
+              </div>
+              <span class="task-due">${t.due}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-card">
+          <div class="row" style="margin-bottom:4px;">
+            <div>
+              <div class="card-title">Client opportunities</div>
+              <div class="card-sub">Tap to edit or log follow-up</div>
+            </div>
+            <button class="link-btn" onclick="setTab('clients')">View clients</button>
+          </div>
+          ${state.clients.slice(0, 4).map(c => `
+            <div class="opp-row" onclick="openClientDetail('${c.id}')">
+              <div class="opp-avatar">${getInitials(c.name)}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="card-title" style="font-size:12.5px;">${c.name}</div>
+                <div class="card-sub">${c.projectType}</div>
+                <div style="margin-top:3px;"><span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div class="card-title" style="font-size:12.5px;">${formatK(c.budget)}</div>
+                <div class="card-sub">${c.followUp.slice(5)} ›</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
     function renderSheet() {
@@ -1204,6 +1565,33 @@
           </div>
         `;
       }
+      if (state.sheet.type === 'moreMenu') {
+        const openTasks = state.tasks.filter(t => !t.done).length;
+        root.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+            <div class="more-sheet">
+              <div class="sheet-handle" style="background:rgba(255,255,255,0.22);"></div>
+              <div class="more-brand">
+                <div class="more-brand-icon">M</div>
+                <div style="flex:1;">
+                  <div style="font-size:14px; font-weight:800; letter-spacing:0.02em;">MODULES <span style="color:var(--accent);">CRM</span></div>
+                  <div style="font-size:10px; color:#9ca3af; letter-spacing:0.06em;">DESIGN &amp; BUILD WORKSPACE</div>
+                </div>
+                <button class="sheet-close" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="closeSheet()">×</button>
+              </div>
+              <div style="font-size:10px; color:#6b7280; font-weight:700; letter-spacing:0.06em; padding:0 12px 6px;">WORKSPACE</div>
+              <button class="more-menu-item ${state.tab === 'today' ? 'active' : ''}" onclick="navFromMore('today')"><span>🏠</span><span>Today (Overview)</span></button>
+              <button class="more-menu-item ${state.tab === 'clients' ? 'active' : ''}" onclick="navFromMore('clients')"><span>👥</span><span>Clients &amp; Pipeline</span><span class="more-badge">${state.clients.length}</span></button>
+              <button class="more-menu-item ${state.tab === 'projects' ? 'active' : ''}" onclick="navFromMore('projects')"><span>📐</span><span>3D Projects &amp; Field</span></button>
+              <button class="more-menu-item ${state.tab === 'invoices' ? 'active' : ''}" onclick="navFromMore('invoices')"><span>📄</span><span>Contracts &amp; Billing</span></button>
+              <button class="more-menu-item ${state.tab === 'team' ? 'active' : ''}" onclick="navFromMore('team')"><span>👷</span><span>Team &amp; Assignments</span><span class="more-badge">4</span></button>
+              <button class="more-menu-item" onclick="navFromMore('today')"><span>☑️</span><span>Open Tasks</span><span class="more-badge">${openTasks}</span></button>
+              <div style="height:1px; background:rgba(255,255,255,0.08); margin:8px 0;"></div>
+              <button class="more-menu-item" onclick="navFromMore('owner')"><span>🔑</span><span>Owner Portal (Phase 2)</span></button>
+            </div>
+          </div>
+        `;
+      }
     }
 
     function renderNav() {
@@ -1216,18 +1604,25 @@
         ];
       } else {
         items = [
+          { id: 'today', icon: '🏠', label: 'Today' },
           { id: 'clients', icon: '👥', label: 'Clients' },
           { id: 'projects', icon: '📐', label: 'Projects' },
           { id: 'invoices', icon: '📄', label: 'Billing' },
-          { id: 'team', icon: '👷', label: 'Team' }
+          { id: 'more', icon: '⋯', label: 'More' }
         ];
       }
-      nav.innerHTML = items.map(it => `
-        <button class="nav-item ${state.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
-          <span class="nav-icon">${it.icon}</span>
-          <span>${it.label}</span>
-        </button>
-      `).join('');
+      nav.innerHTML = items.map(it => {
+        const isActive = it.id === 'more'
+          ? (state.tab === 'team' || (state.sheet && state.sheet.type === 'moreMenu'))
+          : state.tab === it.id;
+        const clickHandler = it.id === 'more' ? 'openMoreMenu()' : `setTab('${it.id}')`;
+        return `
+          <button class="nav-item ${isActive ? 'active' : ''}" onclick="${clickHandler}">
+            <span class="nav-icon">${it.icon}</span>
+            <span>${it.label}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     function renderProjects() {
