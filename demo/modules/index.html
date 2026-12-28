@@ -911,6 +911,25 @@
       border-radius: 999px;
     }
 
+    .clients-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stage-select {
+      width: 100%;
+      border: 1px solid var(--phone-border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--phone-text);
+      outline: none;
+    }
+    .stage-select:focus { border-color: var(--accent); }
+
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .phone-frame { width: 100%; max-width: 460px; }
@@ -1174,6 +1193,13 @@
       e.preventDefault();
       const c = state.clients.find(x => x.id === id);
       if (!c) return;
+      const newName = document.getElementById('dName').value.trim();
+      if (newName) c.name = newName;
+      c.phone = document.getElementById('dPhone').value.trim() || c.phone;
+      c.location = document.getElementById('dLocation').value;
+      c.projectType = document.getElementById('dType').value;
+      const newBudget = Number(document.getElementById('dBudget').value);
+      if (!Number.isNaN(newBudget) && newBudget >= 0) c.budget = newBudget;
       c.stage = document.getElementById('dStage').value;
       c.assignedTo = document.getElementById('dAssign').value;
       c.followUp = document.getElementById('dFollowUp').value;
@@ -1184,7 +1210,7 @@
       }
       state.sheet = null;
       render();
-      showToast('✓ Client updated & follow-up logged');
+      showToast('✓ Client info updated & saved');
     }
 
     function stageBadgeClass(stage) {
@@ -1506,22 +1532,48 @@
         const c = state.clients.find(x => x.id === state.sheet.id);
         if (!c) { root.innerHTML = ''; return; }
         const stages = ['New Inquiry', 'Site Visit', '3D Proposal', 'Quote Sent', 'Won / Active'];
+        const locations = ['Austin, TX', 'Maryland', 'Lagos, Nigeria', 'Sierra Leone'];
+        const types = ['New Home + 3D', 'Commercial Remodel', 'Arch / Structural / MEP', 'General Contracting'];
         root.innerHTML = `
           <div class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
             <div class="sheet">
               <div class="sheet-handle"></div>
               <div class="sheet-head">
                 <div>
-                  <div class="sheet-title">${c.name}</div>
-                  <div class="card-sub">${c.location} • ${c.projectType} • ${formatK(c.budget)}</div>
+                  <div class="sheet-title">Edit Client &amp; Follow-up</div>
+                  <div class="card-sub">${c.name} • ${c.source}</div>
                 </div>
                 <button class="sheet-close" onclick="closeSheet()">×</button>
               </div>
               <div class="sheet-body">
                 <form onsubmit="updateClientDetail(event, '${c.id}')">
+                  <div class="field">
+                    <label>Client / Owner Name</label>
+                    <input id="dName" type="text" value="${c.name}" />
+                  </div>
                   <div class="form-grid">
                     <div class="field">
-                      <label>Stage</label>
+                      <label>Phone / WhatsApp</label>
+                      <input id="dPhone" type="text" value="${c.phone}" />
+                    </div>
+                    <div class="field">
+                      <label>Budget ($)</label>
+                      <input id="dBudget" type="number" value="${c.budget}" />
+                    </div>
+                    <div class="field">
+                      <label>Location</label>
+                      <select id="dLocation">
+                        ${locations.map(l => `<option ${c.location === l ? 'selected' : ''}>${l}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Project Type</label>
+                      <select id="dType">
+                        ${types.map(t => `<option ${c.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Sales Stage</label>
                       <select id="dStage">
                         ${stages.map(s => `<option ${c.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
                       </select>
@@ -1551,8 +1603,8 @@
                     <textarea id="dNote" placeholder="e.g. Client asked to adjust kitchen layout before 3D sign-off..."></textarea>
                   </div>
                   <div class="btn-row" style="margin-bottom:10px;">
-                    <button type="button" class="btn btn-outline" onclick="closeSheet()">Close</button>
-                    <button type="submit" class="btn btn-primary">Save Update</button>
+                    <button type="button" class="btn btn-outline" onclick="showToast('Dialing ${c.phone}...')">WhatsApp</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
                   </div>
                 </form>
 
@@ -1721,45 +1773,51 @@
     }
 
     function renderClients() {
-      const filters = ['All', 'New Inquiry', 'Site Visit', '3D Proposal', 'Quote Sent'];
+      const stages = ['All', 'New Inquiry', 'Site Visit', '3D Proposal', 'Quote Sent', 'Won / Active'];
       const q = state.clientQuery.trim().toLowerCase();
       const filtered = state.clients.filter(c => {
         const matchStage = state.clientFilter === 'All' || c.stage === state.clientFilter;
         const matchQuery = !q || c.name.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.projectType.toLowerCase().includes(q);
         return matchStage && matchQuery;
       });
-      const totalValue = state.clients.reduce((s, c) => s + (c.budget || 0), 0);
 
       return `
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-val">${state.clients.length}</div><div class="kpi-lbl">Open Leads</div></div>
-          <div class="kpi"><div class="kpi-val">${formatK(totalValue)}</div><div class="kpi-lbl">Pipeline Value</div></div>
-        </div>
-        <div class="section-title">
-          <span>Lead Pipeline</span>
-          <button class="mini-add-btn" onclick="openNewClientSheet()">+ New Lead</button>
-        </div>
-        <input id="clientSearch" class="search-bar" type="text" placeholder="Search client, city, or project type..." value="${state.clientQuery}" oninput="setClientQuery(this.value)" />
-        <div class="chip-row">
-          ${filters.map(f => `<button class="filter-chip ${state.clientFilter === f ? 'active' : ''}" onclick="setClientFilter('${f}')">${f}</button>`).join('')}
-        </div>
-        ${filtered.length ? filtered.map(c => `
-          <div class="p-card">
-            <div class="row">
-              <div>
-                <div class="card-title">${c.name}</div>
-                <div class="card-sub">${c.location} • ${c.projectType}</div>
-              </div>
-              <span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span>
-            </div>
-            <div class="card-sub" style="margin-top:6px;">Budget: <strong>${formatK(c.budget)}</strong> • Owner: ${c.assignedTo.split(' ')[0]}</div>
-            <div class="card-sub" style="margin-top:2px;">Follow-up: ${c.followUp} • Source: ${c.source}</div>
-            <div class="btn-row">
-              <button class="btn btn-primary" onclick="openClientDetail('${c.id}')">Edit / Log Note</button>
-              <button class="btn btn-outline" onclick="showToast('Dialing ${c.phone}...')">WhatsApp</button>
-            </div>
+        <div class="today-head">
+          <div class="today-eyebrow">Studio Workspace</div>
+          <div class="today-title">Clients &amp; leads</div>
+          <div class="today-sub">Track inquiries, design needs, contacts and ownership.</div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary" style="flex:0; padding:8px 14px;" onclick="openNewClientSheet()">+ Add lead</button>
           </div>
-        `).join('') : `<div class="p-card"><div class="card-sub">No matching leads. Tap <strong>+ New Lead</strong> to add one.</div></div>`}
+        </div>
+
+        <div class="clients-toolbar">
+          <input id="clientSearch" class="search-bar" style="margin-bottom:0;" type="text" placeholder="Search clients or projects..." value="${state.clientQuery}" oninput="setClientQuery(this.value)" />
+          <select class="stage-select" onchange="setClientFilter(this.value)">
+            ${stages.map(s => `<option value="${s}" ${state.clientFilter === s ? 'selected' : ''}>${s === 'All' ? 'All stages' : s}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="p-card" style="padding:4px 12px;">
+          ${filtered.length ? filtered.map(c => `
+            <div class="opp-row" onclick="openClientDetail('${c.id}')">
+              <div class="opp-avatar">${getInitials(c.name)}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="card-title" style="font-size:13px;">${c.name}</div>
+                <div class="card-sub">${c.projectType} • ${c.location}</div>
+                <div style="margin-top:4px; display:flex; align-items:center; gap:6px;">
+                  <span class="badge ${stageBadgeClass(c.stage)}">${c.stage}</span>
+                  <span style="font-size:10px; color:#6b7280;">${c.assignedTo.split(' ')[0]}</span>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div class="card-title" style="font-size:13px;">${formatK(c.budget)}</div>
+                <div class="card-sub">${c.followUp.slice(5)}</div>
+                <div style="font-size:12px; color:#9ca3af; line-height:1;">›</div>
+              </div>
+            </div>
+          `).join('') : `<div style="padding:14px 2px;" class="card-sub">No matching leads. Tap <strong>+ Add lead</strong> to create one.</div>`}
+        </div>
       `;
     }
 
